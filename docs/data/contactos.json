@@ -302,10 +302,21 @@
   "web": "https://calfrac.com"
  },
  "Camuzzi": {
-  "error": "TimeoutError",
+  "emails": [],
+  "fuentes": [
+   "https://www.camuzzigas.com/",
+   "https://www.camuzzigas.com/proveedores/",
+   "https://www.camuzzigas.com/contacto/"
+  ],
   "metodo": "web oficial",
-  "revisado": "2026-11-25",
-  "web": "https://camuzzigas.com"
+  "portal": "https://www.camuzzigas.com/proveedores/",
+  "revisado": "2026-12-02",
+  "telefonos": [
+   "54-11-5776-7000",
+   "08105553698",
+   "0810 666 0810"
+  ],
+  "web": "https://www.camuzzigas.com/"
  },
  "Capstone Copper": {
   "emails": [
@@ -364,7 +375,7 @@
  "Chevron": {
   "error": "HTTPError",
   "metodo": "sin datos",
-  "revisado": "2026-11-24"
+  "revisado": "2026-12-02"
  },
  "Codelco": {
   "emails": [],
@@ -409,7 +420,7 @@
   ],
   "metodo": "web oficial",
   "portal": "https://colbun.cl/corporativo/proveedores",
-  "revisado": "2026-11-02",
+  "revisado": "2026-12-02",
   "telefonos": [
    "+56 2 2460 4000"
   ],
@@ -467,7 +478,7 @@
   ],
   "metodo": "wikidata",
   "portal": "https://globalprocurement.enel.com/en.html",
-  "revisado": "2026-11-02",
+  "revisado": "2026-12-02",
   "telefonos": [],
   "web": "https://www.enel.com/"
  },
@@ -1271,7 +1282,7 @@
   ],
   "metodo": "web oficial",
   "portal": "https://ute.com.uy/proveedores/informacion/comunicados-proveedores",
-  "revisado": "2026-11-02",
+  "revisado": "2026-12-02",
   "telefonos": [],
   "web": "https://ute.com.uy"
  },

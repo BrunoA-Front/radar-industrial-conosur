@@ -1,15 +1,15 @@
 {
- "updated": "2026-11-30T22:43:36Z",
- "duration_s": 126.1,
- "total_items": 848,
+ "updated": "2026-12-02T07:03:15Z",
+ "duration_s": 151.8,
+ "total_items": 880,
  "sources": [
   {
    "name": "Google News Argentina #1",
    "country": "AR",
    "kind": "google",
    "ok": true,
-   "fetched": 29,
-   "kept": 1
+   "fetched": 25,
+   "kept": 0
   },
   {
    "name": "Google News Argentina #2",
@@ -32,23 +32,23 @@
    "country": "AR",
    "kind": "google",
    "ok": true,
-   "fetched": 70,
-   "kept": 3
+   "fetched": 100,
+   "kept": 6
   },
   {
    "name": "Google News Argentina #5",
    "country": "AR",
    "kind": "google",
    "ok": true,
-   "fetched": 23,
-   "kept": 3
+   "fetched": 54,
+   "kept": 22
   },
   {
    "name": "Google News Argentina #6",
    "country": "AR",
    "kind": "google",
    "ok": true,
-   "fetched": 11,
+   "fetched": 18,
    "kept": 1
   },
   {
@@ -56,8 +56,8 @@
    "country": "CL",
    "kind": "google",
    "ok": true,
-   "fetched": 58,
-   "kept": 1
+   "fetched": 25,
+   "kept": 0
   },
   {
    "name": "Google News Chile #2",
@@ -80,7 +80,7 @@
    "country": "CL",
    "kind": "google",
    "ok": true,
-   "fetched": 58,
+   "fetched": 100,
    "kept": 0
   },
   {
@@ -88,7 +88,7 @@
    "country": "BO",
    "kind": "google",
    "ok": true,
-   "fetched": 28,
+   "fetched": 25,
    "kept": 0
   },
   {
@@ -96,11 +96,20 @@
    "country": "BO",
    "kind": "google",
    "ok": true,
-   "fetched": 44,
+   "fetched": 45,
    "kept": 4
   },
   {
    "name": "Google News Bolivia #3",
+   "country": "BO",
+   "kind": "google",
+   "ok": false,
+   "fetched": 0,
+   "kept": 0,
+   "error": "HTTPError: HTTP Error 429: Too Many Requests"
+  },
+  {
+   "name": "Google News Bolivia #4",
    "country": "BO",
    "kind": "google",
    "ok": true,
@@ -108,19 +117,11 @@
    "kept": 0
   },
   {
-   "name": "Google News Bolivia #4",
-   "country": "BO",
-   "kind": "google",
-   "ok": true,
-   "fetched": 60,
-   "kept": 0
-  },
-  {
    "name": "Google News Paraguay #1",
    "country": "PY",
    "kind": "google",
    "ok": true,
-   "fetched": 28,
+   "fetched": 25,
    "kept": 0
   },
   {
@@ -128,7 +129,7 @@
    "country": "PY",
    "kind": "google",
    "ok": true,
-   "fetched": 44,
+   "fetched": 45,
    "kept": 0
   },
   {
@@ -136,15 +137,15 @@
    "country": "PY",
    "kind": "google",
    "ok": true,
-   "fetched": 33,
-   "kept": 4
+   "fetched": 100,
+   "kept": 0
   },
   {
    "name": "Google News Paraguay #4",
    "country": "PY",
    "kind": "google",
    "ok": true,
-   "fetched": 59,
+   "fetched": 100,
    "kept": 0
   },
   {
@@ -152,7 +153,7 @@
    "country": "UY",
    "kind": "google",
    "ok": true,
-   "fetched": 57,
+   "fetched": 25,
    "kept": 0
   },
   {
@@ -160,7 +161,7 @@
    "country": "UY",
    "kind": "google",
    "ok": true,
-   "fetched": 44,
+   "fetched": 45,
    "kept": 1
   },
   {
@@ -168,7 +169,7 @@
    "country": "UY",
    "kind": "google",
    "ok": true,
-   "fetched": 33,
+   "fetched": 100,
    "kept": 0
   },
   {
@@ -176,7 +177,7 @@
    "country": "UY",
    "kind": "google",
    "ok": true,
-   "fetched": 59,
+   "fetched": 100,
    "kept": 0
   },
   {
@@ -184,23 +185,23 @@
    "country": "BR",
    "kind": "google",
    "ok": true,
-   "fetched": 19,
-   "kept": 0
+   "fetched": 28,
+   "kept": 1
   },
   {
    "name": "Google News Brasil #2",
    "country": "BR",
    "kind": "google",
    "ok": true,
-   "fetched": 69,
-   "kept": 8
+   "fetched": 34,
+   "kept": 11
   },
   {
    "name": "Google News Brasil #3",
    "country": "BR",
    "kind": "google",
    "ok": true,
-   "fetched": 65,
+   "fetched": 61,
    "kept": 0
   },
   {
@@ -217,7 +218,7 @@
    "kind": "sector",
    "ok": true,
    "fetched": 10,
-   "kept": 0
+   "kept": 1
   },
   {
    "name": "Data Energía",
@@ -225,7 +226,7 @@
    "kind": "sector",
    "ok": true,
    "fetched": 25,
-   "kept": 0
+   "kept": 1
   },
   {
    "name": "Minería Chilena",
@@ -233,7 +234,7 @@
    "kind": "sector",
    "ok": true,
    "fetched": 10,
-   "kept": 1
+   "kept": 0
   },
   {
    "name": "epbr",
