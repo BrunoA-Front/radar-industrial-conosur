@@ -695,6 +695,10 @@
   ],
   "web": "https://cartellone.com.ar"
  },
+ "Kaizen Energy": {
+  "metodo": "sin datos",
+  "revisado": "2026-12-05"
+ },
  "Kinross": {
   "error": "URLError",
   "metodo": "web oficial",
@@ -1332,7 +1336,7 @@
  },
  "Vicuña": {
   "metodo": "sin datos",
-  "revisado": "2026-11-28"
+  "revisado": "2026-12-05"
  },
  "Vista Energy": {
   "emails": [
