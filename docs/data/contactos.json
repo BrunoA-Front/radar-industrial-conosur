@@ -375,7 +375,7 @@
  "Chevron": {
   "error": "HTTPError",
   "metodo": "sin datos",
-  "revisado": "2026-12-02"
+  "revisado": "2026-12-10"
  },
  "Codelco": {
   "emails": [],
@@ -523,7 +523,7 @@
  },
  "Fastpack": {
   "metodo": "sin datos",
-  "revisado": "2026-12-03"
+  "revisado": "2026-12-10"
  },
  "First Quantum": {
   "emails": [],
@@ -1199,7 +1199,7 @@
   ],
   "metodo": "web oficial",
   "portal": "https://us.ternium.com/error?errorUrl=https://us.ternium.com/proveedores",
-  "revisado": "2026-11-09",
+  "revisado": "2026-12-10",
   "telefonos": [],
   "web": "https://us.ternium.com/en"
  },
