@@ -1,15 +1,15 @@
 {
- "updated": "2026-12-11T02:43:21Z",
- "duration_s": 53.7,
- "total_items": 1039,
+ "updated": "2026-12-12T02:34:51Z",
+ "duration_s": 53.0,
+ "total_items": 1050,
  "sources": [
   {
    "name": "Google News Argentina #1",
    "country": "AR",
    "kind": "google",
    "ok": true,
-   "fetched": 52,
-   "kept": 1
+   "fetched": 54,
+   "kept": 0
   },
   {
    "name": "Google News Argentina #2",
@@ -24,7 +24,7 @@
    "country": "AR",
    "kind": "google",
    "ok": true,
-   "fetched": 100,
+   "fetched": 99,
    "kept": 1
   },
   {
@@ -33,22 +33,22 @@
    "kind": "google",
    "ok": true,
    "fetched": 55,
-   "kept": 7
+   "kept": 1
   },
   {
    "name": "Google News Argentina #5",
    "country": "AR",
    "kind": "google",
    "ok": true,
-   "fetched": 48,
-   "kept": 5
+   "fetched": 46,
+   "kept": 2
   },
   {
    "name": "Google News Argentina #6",
    "country": "AR",
    "kind": "google",
    "ok": true,
-   "fetched": 25,
+   "fetched": 29,
    "kept": 0
   },
   {
@@ -56,8 +56,8 @@
    "country": "CL",
    "kind": "google",
    "ok": true,
-   "fetched": 53,
-   "kept": 0
+   "fetched": 57,
+   "kept": 1
   },
   {
    "name": "Google News Chile #2",
@@ -81,14 +81,14 @@
    "kind": "google",
    "ok": true,
    "fetched": 57,
-   "kept": 0
+   "kept": 1
   },
   {
    "name": "Google News Bolivia #1",
    "country": "BO",
    "kind": "google",
    "ok": true,
-   "fetched": 53,
+   "fetched": 54,
    "kept": 0
   },
   {
@@ -112,7 +112,7 @@
    "country": "BO",
    "kind": "google",
    "ok": true,
-   "fetched": 54,
+   "fetched": 55,
    "kept": 0
   },
   {
@@ -120,7 +120,7 @@
    "country": "PY",
    "kind": "google",
    "ok": true,
-   "fetched": 53,
+   "fetched": 54,
    "kept": 0
   },
   {
@@ -144,7 +144,7 @@
    "country": "PY",
    "kind": "google",
    "ok": true,
-   "fetched": 54,
+   "fetched": 55,
    "kept": 0
   },
   {
@@ -152,7 +152,7 @@
    "country": "UY",
    "kind": "google",
    "ok": true,
-   "fetched": 53,
+   "fetched": 54,
    "kept": 0
   },
   {
@@ -176,7 +176,7 @@
    "country": "UY",
    "kind": "google",
    "ok": true,
-   "fetched": 54,
+   "fetched": 55,
    "kept": 0
   },
   {
@@ -184,15 +184,15 @@
    "country": "BR",
    "kind": "google",
    "ok": true,
-   "fetched": 62,
-   "kept": 2
+   "fetched": 60,
+   "kept": 0
   },
   {
    "name": "Google News Brasil #2",
    "country": "BR",
    "kind": "google",
    "ok": true,
-   "fetched": 73,
+   "fetched": 72,
    "kept": 9
   },
   {
@@ -201,7 +201,7 @@
    "kind": "google",
    "ok": true,
    "fetched": 52,
-   "kept": 2
+   "kept": 0
   },
   {
    "name": "Google News Brasil #4",
@@ -209,7 +209,7 @@
    "kind": "google",
    "ok": true,
    "fetched": 54,
-   "kept": 0
+   "kept": 2
   },
   {
    "name": "EconoJournal",
@@ -217,7 +217,7 @@
    "kind": "sector",
    "ok": true,
    "fetched": 10,
-   "kept": 0
+   "kept": 1
   },
   {
    "name": "Data Energía",
@@ -233,7 +233,7 @@
    "kind": "sector",
    "ok": true,
    "fetched": 10,
-   "kept": 0
+   "kept": 2
   },
   {
    "name": "epbr",
@@ -241,7 +241,7 @@
    "kind": "sector",
    "ok": true,
    "fetched": 20,
-   "kept": 1
+   "kept": 0
   }
  ]
 }
