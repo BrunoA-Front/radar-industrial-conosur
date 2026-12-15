@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-14T01:04:51Z",
- "duration_s": 56.8,
- "total_items": 1067,
+ "updated": "2026-12-15T06:47:42Z",
+ "duration_s": 55.6,
+ "total_items": 1092,
  "sources": [
   {
    "name": "Google News Argentina #1",
@@ -9,7 +9,7 @@
    "kind": "google",
    "ok": true,
    "fetched": 51,
-   "kept": 0
+   "kept": 1
   },
   {
    "name": "Google News Argentina #2",
@@ -24,7 +24,7 @@
    "country": "AR",
    "kind": "google",
    "ok": true,
-   "fetched": 97,
+   "fetched": 100,
    "kept": 1
   },
   {
@@ -32,31 +32,31 @@
    "country": "AR",
    "kind": "google",
    "ok": true,
-   "fetched": 51,
-   "kept": 2
+   "fetched": 48,
+   "kept": 9
   },
   {
    "name": "Google News Argentina #5",
    "country": "AR",
    "kind": "google",
    "ok": true,
-   "fetched": 51,
-   "kept": 5
+   "fetched": 48,
+   "kept": 9
   },
   {
    "name": "Google News Argentina #6",
    "country": "AR",
    "kind": "google",
    "ok": true,
-   "fetched": 4,
-   "kept": 0
+   "fetched": 10,
+   "kept": 1
   },
   {
    "name": "Google News Chile #1",
    "country": "CL",
    "kind": "google",
    "ok": true,
-   "fetched": 51,
+   "fetched": 52,
    "kept": 0
   },
   {
@@ -80,7 +80,7 @@
    "country": "CL",
    "kind": "google",
    "ok": true,
-   "fetched": 53,
+   "fetched": 50,
    "kept": 0
   },
   {
@@ -88,7 +88,7 @@
    "country": "BO",
    "kind": "google",
    "ok": true,
-   "fetched": 50,
+   "fetched": 51,
    "kept": 0
   },
   {
@@ -112,7 +112,7 @@
    "country": "BO",
    "kind": "google",
    "ok": true,
-   "fetched": 52,
+   "fetched": 48,
    "kept": 0
   },
   {
@@ -120,7 +120,7 @@
    "country": "PY",
    "kind": "google",
    "ok": true,
-   "fetched": 50,
+   "fetched": 51,
    "kept": 0
   },
   {
@@ -144,7 +144,7 @@
    "country": "PY",
    "kind": "google",
    "ok": true,
-   "fetched": 52,
+   "fetched": 48,
    "kept": 0
   },
   {
@@ -152,7 +152,7 @@
    "country": "UY",
    "kind": "google",
    "ok": true,
-   "fetched": 50,
+   "fetched": 51,
    "kept": 0
   },
   {
@@ -176,7 +176,7 @@
    "country": "UY",
    "kind": "google",
    "ok": true,
-   "fetched": 52,
+   "fetched": 48,
    "kept": 0
   },
   {
@@ -184,15 +184,15 @@
    "country": "BR",
    "kind": "google",
    "ok": true,
-   "fetched": 58,
-   "kept": 3
+   "fetched": 53,
+   "kept": 1
   },
   {
    "name": "Google News Brasil #2",
    "country": "BR",
    "kind": "google",
    "ok": true,
-   "fetched": 72,
+   "fetched": 73,
    "kept": 8
   },
   {
@@ -200,16 +200,16 @@
    "country": "BR",
    "kind": "google",
    "ok": true,
-   "fetched": 61,
-   "kept": 0
+   "fetched": 48,
+   "kept": 1
   },
   {
    "name": "Google News Brasil #4",
    "country": "BR",
    "kind": "google",
    "ok": true,
-   "fetched": 39,
-   "kept": 1
+   "fetched": 34,
+   "kept": 0
   },
   {
    "name": "EconoJournal",
@@ -217,7 +217,7 @@
    "kind": "sector",
    "ok": true,
    "fetched": 10,
-   "kept": 0
+   "kept": 1
   },
   {
    "name": "Data Energía",
@@ -225,7 +225,7 @@
    "kind": "sector",
    "ok": true,
    "fetched": 25,
-   "kept": 0
+   "kept": 1
   },
   {
    "name": "Minería Chilena",
@@ -241,7 +241,7 @@
    "kind": "sector",
    "ok": true,
    "fetched": 20,
-   "kept": 0
+   "kept": 1
   }
  ]
 }

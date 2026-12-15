@@ -1169,6 +1169,10 @@
   ],
   "web": "https://www.teck.com/"
  },
+ "Tecnimont-SACDE": {
+  "metodo": "sin datos",
+  "revisado": "2026-12-15"
+ },
  "Tecpetrol": {
   "error": "URLError",
   "metodo": "web oficial",
