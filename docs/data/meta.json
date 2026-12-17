@@ -1,15 +1,15 @@
 {
- "updated": "2026-12-16T19:30:29Z",
- "duration_s": 56.5,
- "total_items": 1128,
+ "updated": "2026-12-17T15:52:52Z",
+ "duration_s": 76.5,
+ "total_items": 1144,
  "sources": [
   {
    "name": "Google News Argentina #1",
    "country": "AR",
    "kind": "google",
    "ok": true,
-   "fetched": 51,
-   "kept": 1
+   "fetched": 47,
+   "kept": 5
   },
   {
    "name": "Google News Argentina #2",
@@ -17,7 +17,7 @@
    "kind": "google",
    "ok": true,
    "fetched": 100,
-   "kept": 0
+   "kept": 1
   },
   {
    "name": "Google News Argentina #3",
@@ -32,23 +32,23 @@
    "country": "AR",
    "kind": "google",
    "ok": true,
-   "fetched": 54,
-   "kept": 5
+   "fetched": 45,
+   "kept": 3
   },
   {
    "name": "Google News Argentina #5",
    "country": "AR",
    "kind": "google",
    "ok": true,
-   "fetched": 53,
-   "kept": 8
+   "fetched": 54,
+   "kept": 4
   },
   {
    "name": "Google News Argentina #6",
    "country": "AR",
    "kind": "google",
    "ok": true,
-   "fetched": 30,
+   "fetched": 32,
    "kept": 0
   },
   {
@@ -56,7 +56,7 @@
    "country": "CL",
    "kind": "google",
    "ok": true,
-   "fetched": 53,
+   "fetched": 48,
    "kept": 0
   },
   {
@@ -80,7 +80,7 @@
    "country": "CL",
    "kind": "google",
    "ok": true,
-   "fetched": 59,
+   "fetched": 48,
    "kept": 0
   },
   {
@@ -88,7 +88,7 @@
    "country": "BO",
    "kind": "google",
    "ok": true,
-   "fetched": 51,
+   "fetched": 47,
    "kept": 0
   },
   {
@@ -112,7 +112,7 @@
    "country": "BO",
    "kind": "google",
    "ok": true,
-   "fetched": 55,
+   "fetched": 44,
    "kept": 0
   },
   {
@@ -120,7 +120,7 @@
    "country": "PY",
    "kind": "google",
    "ok": true,
-   "fetched": 51,
+   "fetched": 47,
    "kept": 0
   },
   {
@@ -144,7 +144,7 @@
    "country": "PY",
    "kind": "google",
    "ok": true,
-   "fetched": 55,
+   "fetched": 44,
    "kept": 0
   },
   {
@@ -152,7 +152,7 @@
    "country": "UY",
    "kind": "google",
    "ok": true,
-   "fetched": 51,
+   "fetched": 47,
    "kept": 0
   },
   {
@@ -176,7 +176,7 @@
    "country": "UY",
    "kind": "google",
    "ok": true,
-   "fetched": 55,
+   "fetched": 44,
    "kept": 0
   },
   {
@@ -184,8 +184,8 @@
    "country": "BR",
    "kind": "google",
    "ok": true,
-   "fetched": 60,
-   "kept": 1
+   "fetched": 64,
+   "kept": 2
   },
   {
    "name": "Google News Brasil #2",
@@ -200,7 +200,7 @@
    "country": "BR",
    "kind": "google",
    "ok": true,
-   "fetched": 56,
+   "fetched": 61,
    "kept": 0
   },
   {
@@ -208,7 +208,7 @@
    "country": "BR",
    "kind": "google",
    "ok": true,
-   "fetched": 57,
+   "fetched": 56,
    "kept": 0
   },
   {
@@ -225,15 +225,16 @@
    "kind": "sector",
    "ok": true,
    "fetched": 25,
-   "kept": 2
+   "kept": 0
   },
   {
    "name": "Minería Chilena",
    "country": "CL",
    "kind": "sector",
-   "ok": true,
-   "fetched": 10,
-   "kept": 0
+   "ok": false,
+   "fetched": 0,
+   "kept": 0,
+   "error": "HTTPError: HTTP Error 415: Unsupported Media Type"
   },
   {
    "name": "epbr",
