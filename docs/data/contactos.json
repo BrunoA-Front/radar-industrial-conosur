@@ -375,7 +375,7 @@
  "Chevron": {
   "error": "HTTPError",
   "metodo": "sin datos",
-  "revisado": "2026-12-17"
+  "revisado": "2026-12-24"
  },
  "Codelco": {
   "emails": [],
@@ -557,7 +557,7 @@
  },
  "Fastpack": {
   "metodo": "sin datos",
-  "revisado": "2026-12-17"
+  "revisado": "2026-12-24"
  },
  "First Quantum": {
   "emails": [],
@@ -1273,7 +1273,7 @@
   ],
   "metodo": "wikidata",
   "portal": null,
-  "revisado": "2026-11-24",
+  "revisado": "2026-12-24",
   "telefonos": [],
   "web": "https://www.trafigura.com/"
  },
