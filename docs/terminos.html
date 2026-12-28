@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Términos y privacidad. Radar de obras</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#FFC20E">
+  <link rel="stylesheet" href="style.css?v=10">
+</head>
+<body class="doc">
+  <header>
+    <a href="./">Volver a Radar de obras</a>
+    <h1>Términos y privacidad</h1>
+    <p>Vigentes desde el 28 de diciembre de 2026.</p>
+  </header>
+  <main>
+    <h2>Quién está detrás</h2>
+    <p>Radar de obras es un proyecto personal y gratuito de Bruno Aruza, de Río Cuarto, Argentina. Podés escribirme a <a href="mailto:br.ar96999@gmail.com">br.ar96999@gmail.com</a> o por <a href="https://www.linkedin.com/in/bruno-aruza-6010651b6" target="_blank" rel="noopener">LinkedIn</a>. Está pensado para empresas y para mayores de 18 años.</p>
+
+    <h2>Qué podés esperar de los datos</h2>
+    <ul>
+      <li>Un programa junta noticias públicas y las clasifica por palabras clave. Puede equivocarse, repetir o dejar afuera una obra.</li>
+      <li>No es un registro oficial, ni una licitación, ni una recomendación comercial o de inversión.</li>
+      <li>Que una obra aparezca como oportunidad no significa que la empresa esté buscando proveedores.</li>
+      <li>Verificá cada dato en su fuente antes de tomar una decisión. La página se ofrece como está, sin garantía de que esté siempre disponible o actualizada.</li>
+    </ul>
+
+    <h2>Noticias, marcas y contactos</h2>
+    <p>Las noticias pertenecen a cada medio: acá se muestran el título, a veces un fragmento, y el enlace. Los nombres de empresas son de sus dueños y no indican ninguna relación con este proyecto.</p>
+    <p>Los contactos son canales generales o de compras que las empresas publican en su web. Usalos para consultas comerciales razonables, no para envíos masivos. Si querés corregir o quitar un dato, escribime.</p>
+
+    <h2>Qué se registra cuando usás la página</h2>
+    <p>Si aceptás estos términos, se activa <strong>Microsoft Clarity</strong>, que uso para entender cómo se usa la página y mejorarla. Antes de aceptar no se carga.</p>
+    <ul>
+      <li><strong>Qué registra:</strong> clics, desplazamiento, movimientos del mouse, páginas vistas, datos del navegador y del dispositivo, ubicación aproximada, y el rubro, los sectores y el país que elegís.</li>
+      <li><strong>Qué se oculta:</strong> el texto que escribís en el buscador y en "otra cosa".</li>
+      <li><strong>Cookies:</strong> Clarity puede guardar cookies de análisis en tu navegador. No doy permiso para cookies de publicidad.</li>
+      <li><strong>Quién lo procesa:</strong> Microsoft guarda y trata esos datos en sus servidores, que pueden estar fuera de Argentina, según su <a href="https://privacy.microsoft.com/es-es/privacystatement" target="_blank" rel="noopener">declaración de privacidad</a>.</li>
+      <li><strong>Qué no hago:</strong> no vendo esos datos ni te pido nombre, mail o teléfono.</li>
+    </ul>
+    <p>Además, tu navegador recuerda que aceptaste. La página está alojada en GitHub Pages, que puede registrar datos técnicos como la dirección IP.</p>
+
+    <h2>Tus derechos</h2>
+    <p>Podés pedirme acceso, corrección o eliminación de datos que te identifiquen. En Argentina, la autoridad de control de la Ley 25.326 es la Agencia de Acceso a la Información Pública.</p>
+    <p>También podés retirar tu aceptación cuando quieras:</p>
+    <button type="button" id="revocar">Retirar mi aceptación</button>
+    <p id="listo" role="status"></p>
+
+    <h2>Cambios</h2>
+    <p>Si estos términos cambian, se actualiza la fecha de arriba y la página te vuelve a pedir que los aceptes.</p>
+  </main>
+  <script>
+    document.getElementById("revocar").addEventListener("click", () => {
+      try { localStorage.removeItem("radar-terminos"); } catch {}
+      for (const c of ["_clck", "_clsk"])
+        for (const d of ["", "; domain=" + location.hostname, "; domain=." + location.hostname])
+          document.cookie = c + "=; Max-Age=0; path=/" + d;
+      document.getElementById("listo").textContent = "Listo. Clarity no se carga más en el radar, salvo que vuelvas a aceptar. Si lo tenés abierto en otra pestaña, cerrala.";
+    });
+  </script>
+</body>
+</html>

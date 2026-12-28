@@ -10,7 +10,8 @@ No mide extracción ni producción: mide dónde se están anunciando obras. Entr
 
 - Pantalla de inicio con un radar: al tocar **Ver las obras** abre el mapa sin filtrar.
 - **Pregunta inicial:** quien entra dice a qué se dedica, qué proyectos le sirven y en qué país, y el radar le muestra solo esas noticias. Las palabras de cada rubro están en `RUBROS`, en `docs/app.js`.
-- **Links directos** a una búsqueda: `?soy=metalurgica&sectores=oilgas,mineria&pais=AR`.
+- **Términos y privacidad** (`docs/terminos.html`): Clarity se carga recién cuando la persona acepta.
+- **Links directos** a una búsqueda (si todavía no aceptó los términos, queda la frase completa y solo falta aceptar): `?soy=metalurgica&sectores=oilgas,mineria&pais=AR`.
 - **Buscador** por empresa, obra o provincia.
 - **Obras:** lista de las más nombradas, con el monto que más se repite en los titulares (`scraper/montos.py`).
 - Mapa 3D de Latinoamérica en bloque, con tres niveles según el zoom: **países**, **provincias** y **ciudades o polos**.

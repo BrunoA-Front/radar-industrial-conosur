@@ -284,6 +284,32 @@
   }
   const opportunities = () => buildProjects(state.items.filter(passes)).filter((p) => !p.general);
 
+  // Clarity se carga recién cuando la persona acepta los términos (ver terminos.html)
+  const TERMS = "2026-12-28";  // cambiar la fecha si cambian los términos: se vuelve a pedir la aceptación
+  const CLARITY_ID = "zni5vek9ne";  // el mismo proyecto que la web personal: filtrar por /radar-industrial-conosur/
+  function hasAccepted() {
+    try { return localStorage.getItem("radar-terminos") === TERMS; } catch { return false; }
+  }
+  function acceptTerms() {
+    try { localStorage.setItem("radar-terminos", TERMS); } catch { /* sin almacenamiento: vale para esta visita */ }
+    loadClarity();
+  }
+  function loadClarity() {
+    if (window.clarity || location.hostname !== "brunoa-front.github.io") return;
+    window.clarity = function () { (window.clarity.q = window.clarity.q || []).push(arguments); };
+    window.clarity("consentv2", { ad_Storage: "denied", analytics_Storage: "granted" });
+    const s = document.createElement("script");
+    s.async = true;
+    s.src = `https://www.clarity.ms/tag/${CLARITY_ID}`;
+    document.head.appendChild(s);
+  }
+  function askError(text) {
+    $("ask-error").textContent = text;
+    $("ask-error").hidden = !text;
+    return Boolean(text);
+  }
+  const NEED_TERMS = "Para seguir, aceptá los términos y condiciones.";
+
   function track(name, tags = {}) {
     if (typeof window.clarity !== "function") return;
     Object.entries(tags).forEach(([k, v]) => window.clarity("set", k, v));
@@ -295,10 +321,9 @@
     const text = $("ask-otro").value.trim();
     const missing = !ask.rubro ? "Elegí a qué se dedica tu empresa."
       : ask.rubro === "otro" && !text ? "Contanos qué hace tu empresa."
-      : !ask.sectors.size ? "Elegí al menos un tipo de proyecto." : "";
-    $("ask-error").textContent = missing;
-    $("ask-error").hidden = !missing;
-    if (missing) return;
+      : !ask.sectors.size ? "Elegí al menos un tipo de proyecto." : !$("accept").checked ? NEED_TERMS : "";
+    if (askError(missing)) return;
+    acceptTerms();
     Object.assign(state, { rubro: ask.rubro, rubroText: text, sectors: new Set(ask.sectors), country: ask.country, period: 90 });
     const params = new URLSearchParams({ sectores: [...ask.sectors].join(",") });
     if (ask.rubro !== "otro") params.set("soy", ask.rubro);
@@ -389,7 +414,10 @@
     ask.sectors = new Set(secs);
     if (Object.hasOwn(COUNTRIES, q.get("pais") || "")) ask.country = q.get("pais");
     renderAsk();
-    if (ask.rubro && secs.length) submitAsk();
+    // quien ya aceptó entra directo; si no, encuentra la frase completa y solo le falta aceptar
+    $("accept").checked = hasAccepted();
+    if (hasAccepted()) loadClarity();
+    if (ask.rubro && secs.length && hasAccepted()) submitAsk();
   }
 
   let revealed = false;
@@ -1016,7 +1044,11 @@
   }
 
   $("ask").addEventListener("submit", submitAsk);
-  $("all").addEventListener("click", () => { clearProfile(); track("ver_todas"); startRadar(); });
+  $("accept").addEventListener("change", () => askError(""));
+  $("all").addEventListener("click", () => {
+    if (askError($("accept").checked ? "" : NEED_TERMS)) return;
+    acceptTerms();
+    clearProfile(); track("ver_todas"); startRadar(); });
   $("app").inert = true;
   $("ask-rubro").addEventListener("change", (e) => {
     ask.rubro = e.target.value || null;
