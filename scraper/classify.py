@@ -88,6 +88,10 @@ EXCLUDE = [
     r"tarifas?", r"subsidios?", r"precio de la nafta", r"surtidor", r"naftas?",
 ]
 
+# Falsos positivos conocidos: nunca entran, aunque tengan señal de obra.
+# "cobre 100%" en portugués es "cubre el 100%", no el mineral.
+BLOCK = [r"submarinos?", r"samu", r"cobre \d+"]
+
 SECTOR_LABELS = {"mineria": "Minería", "energia": "Energía", "oilgas": "Oil & Gas"}
 SIGNAL_LABELS = {
     "rigi": "RIGI",
@@ -105,10 +109,15 @@ _SECTOR_RX = {k: [_rx([w]) for w in v] for k, v in SECTORS.items()}
 _SIGNAL_RX = {k: _rx(v) for k, v in SIGNALS.items()}
 _ASSET_RX = _rx(ASSET_WORDS)
 _EXCLUDE_RX = _rx(EXCLUDE)
+_BLOCK_RX = _rx(BLOCK)
 
 
 def normalize(text):
     return strip_accents(text).lower()
+
+
+def is_blocked(title):
+    return bool(_BLOCK_RX.search(normalize(title)))
 
 
 def classify(title, summary="", companies=()):
@@ -118,6 +127,8 @@ def classify(title, summary="", companies=()):
     presentó el RIGI para Vicuña"), se usa el sector de la empresa."""
     text = normalize(f"{title} . {summary}")
     title_n = normalize(title)
+    if is_blocked(title):
+        return None
 
     sector_scores = {}
     for sector, patterns in _SECTOR_RX.items():
@@ -165,6 +176,11 @@ COMPANIES = {
     "TGS": ["TGS", "Transportadora de Gas del Sur"],
     "TGN": ["TGN", "Transportadora de Gas del Norte"],
     "Pluspetrol": ["Pluspetrol"],
+    "GeoPark": ["GeoPark", "Geopark"],
+    "Inpasa": ["Inpasa"],
+    "EuroChem": ["EuroChem"],
+    "PSJ Cobre Mendocino": ["PSJ Cobre Mendocino", "PSJ"],
+    "Lake Resources": ["Lake Resources"],
     "CGC": ["CGC", "Compania General de Combustibles"],
     "Phoenix Global Resources": ["Phoenix Global Resources"],
     "Chevron": ["Chevron"],

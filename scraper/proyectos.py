@@ -38,6 +38,8 @@ PROYECTOS = {
     "Lindero": ["Lindero"],
     "Potasio Río Colorado": ["Potasio Rio Colorado", "PRC"],
     "Calcatreu": ["Calcatreu"],
+    "PSJ Cobre Mendocino": ["PSJ"],
+    "Kachi": ["Kachi"],
     "Cerro Negro": ["Cerro Negro"],
     # Chile
     "Chuquicamata Subterránea": ["Chuquicamata"],

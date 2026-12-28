@@ -11,13 +11,13 @@
     energia: { label: "Energía", color: "#2EE6A6", emoji: "⚡" },
   };
   // Lectura rápida: rubro + si tiene RIGI (💰✅) o es solo noticia (📰)
-  const RIGI_EMOJI = "💰✅";
+  const RIGI_EMOJI = "💰";
   const NEWS_EMOJI = "📰";
   const sectorEmojis = (sectors) => Object.keys(SECTORS)
     .filter((s) => (Array.isArray(sectors) ? sectors.includes(s) : sectors[s]))
     .map((s) => SECTORS[s].emoji).join(" ");
   const statusEmoji = (it) => (it.signals.includes("rigi") ? RIGI_EMOJI : NEWS_EMOJI);
-  const SIGNALS = { rigi: "RIGI", obra: "Obra o planta nueva", expansion: "Expansión", inversion: "Inversión anunciada" };
+  const SIGNALS = { rigi: "Menciona RIGI", obra: "Obra o planta nueva", expansion: "Expansión", inversion: "Inversión anunciada" };
   const PERIODS = [
     { days: 7, label: "Semana" },
     { days: 30, label: "Mes" },
@@ -32,9 +32,9 @@
   const PROV_Z = 4.3;
   const CITY_Z = 6.2;
   const LEVELS = [
-    { id: "country", label: "Países", zoom: 3.1, hint: "Acercá el mapa para ver provincias." },
+    { id: "country", label: "Países", zoom: 3.1, hint: "Acercá para ver provincias." },
     { id: "prov", label: "Provincias", zoom: 5.1, hint: "Acercá más para ver ciudades y polos." },
-    { id: "city", label: "Ciudades", zoom: 7.0, hint: "Pasá el mouse por un punto o hacé clic para ver sus noticias." },
+    { id: "city", label: "Ciudades", zoom: 7.0, hint: "Tocá un punto para ver sus obras." },
   ];
   const DOT_KM = { country: 120, prov: 40, city: 9 };
 
@@ -59,8 +59,9 @@
     sectors: new Set(Object.keys(SECTORS)),
     period: 90,
     company: null,
+    query: "",
     level: "country",
-    view: { type: "ranking", tab: "novedades" },   // o { type: "zone", level, key } / { type: "company", name }
+    view: { type: "ranking", tab: "proyectos" },   // o { type: "zone", level, key } / { type: "company", name }
     contacts: {},
     groups: { country: [], prov: [], city: [] },
     hasProvinces: false,
@@ -82,7 +83,13 @@
     return res.json();
   }
 
+  const plain = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const haystack = (it) => (it._h ??= plain([it.title, it.project, it.city, it.admin1, COUNTRIES[it.country],
+    ...it.companies, ...contractorsOf(it), ...it.sectors.map((s) => SECTORS[s].label)].join(" ")));
+  const matchesQuery = (it) => plain(state.query).split(/\s+/).every((w) => haystack(it).includes(w));
+
   function passes(it) {
+    if (state.query && !matchesQuery(it)) return false;
     if (!it.sectors.some((s) => state.sectors.has(s))) return false;
     if (state.period && daysAgo(it.date) > state.period) return false;
     if (state.company && !it.companies.includes(state.company) && !contractorsOf(it).includes(state.company)) return false;
@@ -211,25 +218,24 @@
 
     await ready;
     const all = state.items;
-    await logLine("Noticias de hoy", all.filter((i) => daysAgo(i.date) <= 1).length);
-    await logLine("Últimos 7 días", all.filter((i) => daysAgo(i.date) <= 7).length);
-    await logLine("Últimos 30 días", all.filter((i) => daysAgo(i.date) <= 30).length);
-    await logLine("Total analizado", all.length, 800);
+    await logLine("Noticias de obras en el último mes", all.filter((i) => daysAgo(i.date) <= 30).length, 450);
     const provs = new Set(all.filter((i) => i.admin1).map((i) => `${i.country}|${i.admin1}`)).size;
-    await logLine("Provincias con obras", provs);
-    await logLine("Empresas identificadas", new Set(all.flatMap((i) => i.companies)).size);
+    await logLine("Provincias y estados con obras", provs, 450);
+    await logLine("Empresas identificadas", new Set(all.flatMap((i) => i.companies)).size, 450);
     const fin = document.createElement("li");
     fin.className = "final done";
     fin.innerHTML = `<span>${all.length ? "Listo. Armando el mapa…" : "Todavía no hay noticias cargadas."}</span>`;
     $("log").appendChild(fin);
-    await wait(900);
+    await wait(500);
     reveal();
   }
 
   let revealed = false;
   function flyHome() {
     map.resize();
-    map.flyTo({ center: [-60, -27], zoom: isMobile() ? 2.6 : 3.1, pitch: 52, bearing: -12, duration: reducedMotion ? 0 : 3200, essential: true });
+    // en el celular, el panel y los filtros tapan parte del mapa: se centra en lo que queda libre
+    if (isMobile()) map.setPadding({ top: 185, bottom: Math.round(innerHeight * 0.46) + 40, left: 0, right: 0 });
+    map.flyTo({ center: isMobile() ? [-60, -24] : [-60, -27], zoom: isMobile() ? 1.9 : 3.1, pitch: 52, bearing: -12, duration: reducedMotion ? 0 : 3200, essential: true });
   }
   function reveal() {
     if (revealed) return;
@@ -456,10 +462,10 @@
     return `<h3>${sectorEmojis(g.sectors)} ${esc(g.label)}</h3>
       ${g.where ? `<div class="where">${esc(g.where)}</div>` : ""}
       <div class="sec">${sectorRows(g)}</div>
-      <div class="co">${cos.length ? `Dueños: <strong>${esc(cos.join(", "))}</strong>${more > 0 ? ` y ${more} más` : ""}` : "Dueños: no identificados en las notas"}</div>
-      ${Object.keys(g.contractors).length ? `<div class="co">🏗️ Segundo anillo: <strong>${esc(Object.keys(g.contractors).slice(0, 3).join(", "))}</strong></div>` : ""}
+      <div class="co">${cos.length ? `Empresas: <strong>${esc(cos.join(", "))}</strong>${more > 0 ? ` y ${more} más` : ""}` : "Empresas: no identificadas en las notas"}</div>
+      ${Object.keys(g.contractors).length ? `<div class="co">🏗️ Contratistas: <strong>${esc(Object.keys(g.contractors).slice(0, 3).join(", "))}</strong></div>` : ""}
       ${g.fresh ? `<div class="co fresh">🆕 ${plural(g.fresh, "nueva en 48 h", "nuevas en 48 h")}</div>` : ""}
-      <div class="status">${g.rigi ? `<span>${RIGI_EMOJI} ${plural(g.rigi, "con RIGI", "con RIGI")}</span>` : ""}${g.items.length - g.rigi ? `<span>${NEWS_EMOJI} ${plural(g.items.length - g.rigi, "solo noticia", "solo noticias")}</span>` : ""}</div>
+      <div class="status">${g.rigi ? `<span>${RIGI_EMOJI} ${plural(g.rigi, "menciona RIGI", "mencionan RIGI")}</span>` : ""}${g.items.length - g.rigi ? `<span>${NEWS_EMOJI} ${plural(g.items.length - g.rigi, "sin RIGI", "sin RIGI")}</span>` : ""}</div>
       <div class="cta">${plural(g.items.length, "noticia", "noticias")}. Clic para ver proyectos y contactos.</div>`;
   }
 
@@ -491,7 +497,7 @@
       return b;
     }));
     $("legend").innerHTML = Object.values(SECTORS).map((s) => `<li style="--c:${s.color}"><i></i>${s.emoji} ${s.label}</li>`).join("")
-      + `<li class="sep">${RIGI_EMOJI} Con RIGI</li><li class="sep">${NEWS_EMOJI} Solo noticia</li>`;
+      + `<li class="sep">${RIGI_EMOJI} Menciona RIGI</li>`;
   }
 
   function renderLevels() {
@@ -507,7 +513,7 @@
         const deeper = order.indexOf(l.id) > order.indexOf(state.level);
         const top = state.groups[state.level][0];
         const opts = { zoom: l.zoom, pitch: 52, duration: reducedMotion ? 0 : 1400 };
-        if (l.id === "country") opts.center = [-60, -27];
+        if (l.id === "country") { opts.center = [-60, -27]; if (isMobile()) opts.zoom = 1.9; }
         else if (deeper && top) opts.center = [top.lon, top.lat];
         map.easeTo(opts);
       });
@@ -559,6 +565,7 @@
         byKey.set(key, {
           key,
           name: it.project || (owner ? `${owner} en ${placeOf(it)}` : `${sector} en ${placeOf(it)}`),
+          general: !it.project && !owner,
           items: [], owners: {}, contractors: {}, sectors: {}, places: {}, rigi: 0, last: it.date, fresh: 0,
         });
       }
@@ -576,6 +583,17 @@
     return [...byKey.values()].sort((a, b) => (b.fresh - a.fresh) || (a.last < b.last ? 1 : -1));
   }
 
+  // Monto que más se repite entre las notas del proyecto (a igualdad, el más reciente). No se suman.
+  function topAmount(items) {
+    const seen = new Map();
+    [...items].sort((a, b) => (a.date < b.date ? 1 : -1)).forEach((it) => {
+      if (!it.monto) return;
+      const k = `${it.monto.moneda} ${fmtNum(it.monto.millones)} M`;
+      seen.set(k, (seen.get(k) || 0) + 1);
+    });
+    return [...seen.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || "";
+  }
+
   const contractorRole = (name) =>
     state.items.some((it) => contractorsOf(it).includes(name)) && !state.items.some((it) => it.companies.includes(name));
 
@@ -587,8 +605,8 @@
   function contactCard(name, role, big = false) {
     const c = state.contacts[name];
     const roleTag = role === "contratista"
-      ? `<span class="role ring">🏗️ Segundo anillo</span>`
-      : `<span class="role">Dueño del proyecto</span>`;
+      ? `<span class="role ring">🏗️ Contratista</span>`
+      : `<span class="role">Empresa</span>`;
     let body;
     if (!hasContact(name)) {
       body = `<p class="none">Sin contacto todavía.${c && c.web
@@ -616,6 +634,7 @@
     const owners = Object.keys(p.owners);
     const contractors = Object.keys(p.contractors);
     const place = Object.entries(p.places).sort((a, b) => b[1] - a[1])[0]?.[0] || "";
+    const amount = topAmount(p.items);
     const companyButtons = (list) => list.map((c) => `<button type="button" class="tag link" data-company="${esc(c)}">${esc(c)}</button>`).join(" ");
     const contacts = [
       ...contractors.map((c) => contactCard(c, "contratista")),
@@ -624,12 +643,13 @@
     return `<details class="proj"${open ? " open" : ""}>
       <summary>
         <span class="ptitle"><span class="emo">${sectorEmojis(p.sectors)} ${p.rigi ? RIGI_EMOJI : NEWS_EMOJI}</span> ${esc(p.name)}${p.fresh ? ` <span class="new">NUEVO</span>` : ""}</span>
+        ${amount ? `<span class="pamount">${esc(amount)} <small>monto más citado</small></span>` : ""}
         <span class="pmeta">${esc(place)}. ${plural(p.items.length, "noticia", "noticias")}, la última del ${fmtDate(p.last)}</span>
       </summary>
       <div class="pbody">
         <dl class="roles">
-          <div><dt>Dueño del proyecto</dt><dd>${owners.length ? companyButtons(owners) : "No identificado en las notas"}</dd></div>
-          <div class="ring"><dt>🏗️ Segundo anillo (quién ejecuta la obra)</dt><dd>${contractors.length ? companyButtons(contractors) : "Todavía no aparece en las noticias"}</dd></div>
+          <div><dt>Empresas que nombran las noticias</dt><dd>${owners.length ? companyButtons(owners) : "No identificado en las notas"}</dd></div>
+          <div class="ring"><dt>🏗️ Contratistas que nombran las noticias</dt><dd>${contractors.length ? companyButtons(contractors) : "Todavía no aparece en las noticias"}</dd></div>
         </dl>
         ${contacts ? `<h4>📇 Contactos</h4>${contacts}` : ""}
         <h4>📰 Noticias</h4>${newsList(p.items)}
@@ -637,15 +657,25 @@
     </details>`;
   }
 
-  function projectList(items) {
-    if (!items.length) return `<p class="note">No hay noticias con estos filtros.</p>`;
-    const projects = buildProjects(items);
-    return `<p class="note small">${plural(projects.length, "proyecto", "proyectos")}. Abrí uno para ver quién lo ejecuta, los contactos y las noticias.</p>`
-      + projects.slice(0, 80).map((p, i) => projectCard(p, i === 0)).join("");
+  function projectList(items, byMentions = false) {
+    if (!items.length) return `<p class="note">No hay noticias con estos filtros. Probá con un período más largo.</p>`;
+    const all = buildProjects(items);
+    const projects = all.filter((p) => !p.general);
+    if (byMentions) projects.sort((a, b) => b.items.length - a.items.length);
+    // Notas que no nombran ni proyecto ni empresa: van aparte, para no mostrarlas como una obra
+    const loose = all.filter((p) => p.general).flatMap((p) => p.items).sort((a, b) => (a.date < b.date ? 1 : -1));
+    const MAX = 60;
+    return (projects.length
+      ? `<p class="note small">${plural(projects.length, "obra o empresa", "obras y empresas")} con noticias${projects.length > MAX ? ` (se ven las primeras ${MAX})` : ""}. Abrí una para ver empresas, contactos y fuentes.</p>`
+        + projects.slice(0, MAX).map((p) => projectCard(p, projects.length === 1)).join("")
+      : "")
+      + (loose.length ? `<details class="proj loose"${projects.length ? "" : " open"}><summary><span class="ptitle">Otras noticias del sector</span>
+        <span class="pmeta">${plural(loose.length, "noticia que no nombra", "noticias que no nombran")} una empresa conocida</span></summary>
+        <div class="pbody">${newsList(loose.slice(0, MAX))}</div></details>` : "");
   }
 
   function newsFeed() {
-    const base = state.items.filter((it) => it.sectors.some((s) => state.sectors.has(s))
+    const base = state.items.filter((it) => (!state.query || matchesQuery(it)) && it.sectors.some((s) => state.sectors.has(s))
       && (!state.company || it.companies.includes(state.company) || contractorsOf(it).includes(state.company)));
     let items = base.filter(isNew);
     let note = "";
@@ -679,20 +709,21 @@
       items.forEach((it) => it.sectors.forEach((s) => { sectors[s] = (sectors[s] || 0) + 1; }));
       head.innerHTML = `<button type="button" class="back" id="back">Volver al ranking</button>
         <h2>${esc(v.name)}</h2>
-        <p>${contractorRole(v.name) ? "🏗️ Contratista (segundo anillo). " : ""}${plural(items.length, "noticia", "noticias")}, ${periodText()}. El mapa muestra solo sus proyectos.</p>
+        <p>${contractorRole(v.name) ? "🏗️ Contratista: ejecuta obras. " : ""}${plural(items.length, "noticia", "noticias")}, ${periodText()}. El mapa muestra solo sus proyectos.</p>
         ${splitBar(sectors)}`;
       body.innerHTML = contactCard(v.name, contractorRole(v.name) ? "contratista" : "dueño", true) + projectList(items);
     } else {
       const lvl = LEVELS.find((l) => l.id === state.level);
-      head.innerHTML = `<h2>${v.tab === "novedades" ? "Novedades" : "Dónde hay más obras"}</h2>
-        <p>${v.tab === "novedades" ? "Proyectos con noticias de las últimas 48 horas." : esc(periodText().replace(/^./, (c) => c.toUpperCase())) + ". Hacé clic en una zona para ver sus proyectos."}</p>
+      head.innerHTML = `<h2>${{ proyectos: "Obras en el radar", novedades: "Novedades", zonas: "Dónde hay más obras", empresas: "Empresas más nombradas" }[v.tab]}</h2>
+        <p>${v.tab === "novedades" ? "Con noticias de las últimas 48 horas." : esc(periodText().replace(/^./, (c) => c.toUpperCase())) + { proyectos: ", las más nombradas primero.", zonas: ". Tocá una zona para ver sus obras.", empresas: ". Tocá una para ver sus obras y contactos." }[v.tab]}</p>
         <div class="tabs" role="tablist">
-          <button type="button" role="tab" data-tab="novedades" aria-selected="${v.tab === "novedades"}">🆕 Novedades</button>
+          <button type="button" role="tab" data-tab="proyectos" aria-selected="${v.tab === "proyectos"}">Obras</button>
+          <button type="button" role="tab" data-tab="novedades" aria-selected="${v.tab === "novedades"}">Novedades</button>
           <button type="button" role="tab" data-tab="zonas" aria-selected="${v.tab === "zonas"}">${esc(lvl.label)}</button>
           <button type="button" role="tab" data-tab="empresas" aria-selected="${v.tab === "empresas"}">Empresas</button>
         </div>`;
       head.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => { state.view.tab = b.dataset.tab; renderDrawer(); }));
-      body.innerHTML = v.tab === "novedades" ? newsFeed() : v.tab === "zonas" ? zoneRanking() : companyRanking();
+      body.innerHTML = v.tab === "proyectos" ? projectList(state.items.filter(passes), true) : v.tab === "novedades" ? newsFeed() : v.tab === "zonas" ? zoneRanking() : companyRanking();
       body.querySelectorAll("[data-zone]").forEach((b) => b.addEventListener("click", () => openZone(state.level, b.dataset.zone, true)));
       body.querySelectorAll("[data-company]").forEach((b) => b.addEventListener("click", () => openCompany(b.dataset.company)));
     }
@@ -719,6 +750,7 @@
     for (const it of state.items) {
       if (!it.sectors.some((s) => state.sectors.has(s))) continue;
       if (state.period && daysAgo(it.date) > state.period) continue;
+      if (state.query && !matchesQuery(it)) continue;
       for (const c of [...it.companies, ...contractorsOf(it)]) {
         if (!agg.has(c)) agg.set(c, { name: c, n: 0, sectors: {}, places: {}, rigi: 0 });
         const g = agg.get(c);
@@ -733,7 +765,7 @@
     if (!rows.length) return `<p class="note">No se identificaron empresas para estos filtros.</p>`;
     return `<ol class="rank">${rows.map((g) => {
       const places = Object.entries(g.places).sort((a, b) => b[1] - a[1]).slice(0, 3).map((e) => e[0]).join(", ");
-      const sub = (g.rigi ? `${RIGI_EMOJI} ${g.rigi} con RIGI. ` : "") + places;
+      const sub = (g.rigi ? `${RIGI_EMOJI} ${plural(g.rigi, "menciona", "mencionan")} RIGI. ` : "") + places;
       return `<li><button type="button" data-company="${esc(g.name)}">
         <span class="name">${contractorRole(g.name) ? "🏗️ " : ""}${esc(g.name)} <span class="emo">${sectorEmojis(g.sectors)}${hasContact(g.name) ? " 📇" : ""}</span></span><span class="n">${fmtNum(g.n)}</span>
         <span class="sub">${esc(sub)}</span>${splitBar(g.sectors)}</button></li>`;
@@ -810,6 +842,17 @@
   }
 
   $("start").addEventListener("click", startRadar);
+  let typing;
+  $("q").addEventListener("input", (e) => {
+    clearTimeout(typing);
+    typing = setTimeout(() => {
+      state.query = e.target.value.trim();
+      if (state.view.type !== "ranking") { state.company = null; state.view = { type: "ranking", tab: "proyectos" }; }
+      update();
+    }, 200);
+  });
+  $("about-open").addEventListener("click", () => $("about").showModal());
+  $("about").addEventListener("click", (e) => { if (e.target === $("about") || e.target.closest("[data-close]")) $("about").close(); });
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && state.view.type !== "ranking") closeDetail();
   });

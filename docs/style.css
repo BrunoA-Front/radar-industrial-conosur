@@ -512,3 +512,46 @@ a { color: inherit; }
 @keyframes newping { to { box-shadow: 0 0 0 12px rgba(230, 57, 70, 0); } }
 .tip .fresh { color: #FFB3B9; font-weight: 700; }
 @media (prefers-reduced-motion: reduce) { .new-pin { animation: none; } }
+
+/* ===== Buscador, montos y "Cómo funciona" =================================== */
+
+.search {
+  width: 250px;
+  padding: 6px 11px;
+  border: 1.5px solid var(--line);
+  border-radius: 7px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13.5px;
+}
+.search::placeholder { color: var(--ink-2); opacity: 1; }
+.about-link { border: 0; background: none; padding: 2px 0 0; text-align: left; font-size: 12.5px; font-weight: 600; color: var(--focus); cursor: pointer; }
+.about-link:hover { text-decoration: underline; }
+.pamount { font-weight: 800; font-size: 15px; }
+.pamount small { font-weight: 500; font-size: 12px; color: var(--ink-2); }
+.loose { background: var(--paper); }
+
+.about { width: min(520px, calc(100vw - 32px)); padding: 22px 24px; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); }
+.about::backdrop { background: rgba(6, 26, 51, 0.55); }
+.about h2 { margin: 0 0 8px; font-size: 21px; font-weight: 800; }
+.about p { margin: 0 0 10px; }
+.about ul { margin: 0 0 12px; padding-left: 18px; display: grid; gap: 7px; }
+.about .close { padding: 8px 18px; border: 0; border-radius: 7px; background: var(--ink); color: #fff; font-weight: 700; cursor: pointer; }
+
+/* La leyenda sube cuando no entra al lado del selector de nivel */
+@media (min-width: 861px) and (max-width: 1500px) { .legend { bottom: 100px; right: auto; left: 16px; } }
+
+@media (max-width: 860px) {
+  .brand { display: grid; grid-template-columns: 1fr auto; width: 100%; }
+  .brand span { grid-row: 2; }
+  .about-link { grid-column: 2; grid-row: 1; }
+  .filters { width: 100%; }
+  .search { width: 100%; font-size: 16px; }
+  .chips { flex-wrap: nowrap; }
+  .chip { padding: 5px 9px; font-size: 13px; white-space: nowrap; }
+  .chip i { display: none; }
+  .levels-label { display: none; }
+  .drawer { height: 46vh; }
+  .levels { right: auto; bottom: calc(46vh + 10px); }
+}

@@ -46,18 +46,6 @@
    {
     "email": "infoarg@albemarle.com",
     "tipo": "general"
-   },
-   {
-    "email": "commau@albemarle.com",
-    "tipo": "otro"
-   },
-   {
-    "email": "invest@albemarle.com",
-    "tipo": "otro"
-   },
-   {
-    "email": "media@albemarle.com",
-    "tipo": "otro"
    }
   ],
   "fuentes": [
@@ -76,16 +64,7 @@
   "web": "https://www.albemarle.com/us/en"
  },
  "Aluar": {
-  "emails": [
-   {
-    "email": "u003evisitas@aluar.com.ar",
-    "tipo": "otro"
-   },
-   {
-    "email": "visitas@aluar.com.ar",
-    "tipo": "otro"
-   }
-  ],
+  "emails": [],
   "fuentes": [
    "https://www.aluar.com.ar/",
    "https://www.aluar.com.ar/contacto",
@@ -163,12 +142,7 @@
   "web": "https://bhp.com"
  },
  "Baker Hughes": {
-  "emails": [
-   {
-    "email": "mysupporthr@bakerhughes.com",
-    "tipo": "otro"
-   }
-  ],
+  "emails": [],
   "fuentes": [
    "https://www.bakerhughes.com/",
    "https://www.bakerhughes.com/contact-us"
@@ -238,12 +212,7 @@
   "web": "https://braskem.com"
  },
  "CBMM": {
-  "emails": [
-   {
-    "email": "dpo@cbmm.com",
-    "tipo": "otro"
-   }
-  ],
+  "emails": [],
   "fuentes": [
    "https://www.cbmm.com/en",
    "https://www.cbmm.com/en/operations/suppliers",
@@ -282,12 +251,7 @@
   "web": "https://csn.com.br"
  },
  "Calfrac": {
-  "emails": [
-   {
-    "email": "careers@calfrac.com",
-    "tipo": "otro"
-   }
-  ],
+  "emails": [],
   "fuentes": [
    "https://calfrac.com",
    "https://calfrac.com/contact/",
@@ -354,10 +318,6 @@
    {
     "email": "info@centralpuerto.com",
     "tipo": "general"
-   },
-   {
-    "email": "inversores@centralpuerto.com",
-    "tipo": "otro"
    }
   ],
   "fuentes": [
@@ -395,24 +355,7 @@
   "web": "https://codelco.com"
  },
  "Colbún": {
-  "emails": [
-   {
-    "email": "cplasser@colbun.cl",
-    "tipo": "otro"
-   },
-   {
-    "email": "furgelles@colbun.cl",
-    "tipo": "otro"
-   },
-   {
-    "email": "izaldivar@colbun.cl",
-    "tipo": "otro"
-   },
-   {
-    "email": "serrazuriz@colbun.cl",
-    "tipo": "otro"
-   }
-  ],
+  "emails": [],
   "fuentes": [
    "https://colbun.cl",
    "https://colbun.cl/corporativo/inversionistas/investor-contact",
@@ -494,24 +437,7 @@
   "web": "https://www.enel.com/"
  },
  "Equinor": {
-  "emails": [
-   {
-    "email": "apost@equinor.com",
-    "tipo": "otro"
-   },
-   {
-    "email": "ellsk@equinor.com",
-    "tipo": "otro"
-   },
-   {
-    "email": "irpost@equinor.com",
-    "tipo": "otro"
-   },
-   {
-    "email": "meek@equinor.com",
-    "tipo": "otro"
-   }
-  ],
+  "emails": [],
   "fuentes": [
    "https://www.equinor.com/",
    "https://www.equinor.com/news-and-media/media-relations",
@@ -611,10 +537,6 @@
    {
     "email": "info@glencore.com",
     "tipo": "general"
-   },
-   {
-    "email": "codeofconduct@glencore.com",
-    "tipo": "otro"
    }
   ],
   "fuentes": [
@@ -652,12 +574,7 @@
   "web": "https://halliburton.com"
  },
  "Harbour Energy": {
-  "emails": [
-   {
-    "email": "careers@harbourenergy.com",
-    "tipo": "otro"
-   }
-  ],
+  "emails": [],
   "fuentes": [
    "https://www.harbourenergy.com/",
    "https://www.harbourenergy.com/news-and-media/media-contacts/",
@@ -674,20 +591,7 @@
   "web": "https://www.harbourenergy.com/"
  },
  "Hatch": {
-  "emails": [
-   {
-    "email": "gpisupport@hatch.com",
-    "tipo": "otro"
-   },
-   {
-    "email": "ngpisupport@hatch.com",
-    "tipo": "otro"
-   },
-   {
-    "email": "webmaster@hatch.com",
-    "tipo": "otro"
-   }
-  ],
+  "emails": [],
   "fuentes": [
    "https://www.hatch.com/",
    "https://www.hatch.com/en/About-Us/Information-for-Suppliers-Registration",
@@ -744,10 +648,6 @@
    {
     "email": "info@lithium-argentina.com",
     "tipo": "general"
-   },
-   {
-    "email": "ir@lithium-argentina.com",
-    "tipo": "otro"
    }
   ],
   "fuentes": [
@@ -867,14 +767,6 @@
    {
     "email": "contacto@pampa.com",
     "tipo": "general"
-   },
-   {
-    "email": "prensa@pampa.com",
-    "tipo": "general"
-   },
-   {
-    "email": "fundacion@pampa.com",
-    "tipo": "otro"
    }
   ],
   "fuentes": [
@@ -900,10 +792,6 @@
    {
     "email": "info@panamericansilver.com",
     "tipo": "general"
-   },
-   {
-    "email": "ir@panamericansilver.com",
-    "tipo": "otro"
    }
   ],
   "fuentes": [
@@ -925,12 +813,7 @@
   "revisado": "2026-12-22"
  },
  "Petrobras": {
-  "emails": [
-   {
-    "email": "sac@petrobras.com.br",
-    "tipo": "otro"
-   }
-  ],
+  "emails": [],
   "fuentes": [
    "https://petrobras.com.br",
    "https://canalfornecedor.petrobras.com.br/",
@@ -1017,10 +900,6 @@
    {
     "email": "vendor.management@saipem.com",
     "tipo": "compras"
-   },
-   {
-    "email": "recruiting@saipem.com",
-    "tipo": "otro"
    }
   ],
   "fuentes": [
@@ -1056,12 +935,7 @@
   "web": "https://www.shell.com.ar/"
  },
  "Siemens Energy": {
-  "emails": [
-   {
-    "email": "support@omterra.com",
-    "tipo": "otro"
-   }
-  ],
+  "emails": [],
   "fuentes": [
    "https://www.omterra.com/global/en/home.html?sitc=wwsei10002",
    "https://www.omterra.com/global/en/home/investor-relations/investor-relations-team.html",
@@ -1098,14 +972,6 @@
    {
     "email": "contatoprofessional@suzano.com.br",
     "tipo": "general"
-   },
-   {
-    "email": "biopulpsales@suzano.com.br",
-    "tipo": "otro"
-   },
-   {
-    "email": "rhresponde@suzano.com.br",
-    "tipo": "otro"
    }
   ],
   "fuentes": [
@@ -1164,24 +1030,7 @@
   "web": "https://techint-ingenieria.com"
  },
  "Teck": {
-  "emails": [
-   {
-    "email": "art@teck.com",
-    "tipo": "otro"
-   },
-   {
-    "email": "exploration@teck.com",
-    "tipo": "otro"
-   },
-   {
-    "email": "investors@teck.com",
-    "tipo": "otro"
-   },
-   {
-    "email": "tai@teck.com",
-    "tipo": "otro"
-   }
-  ],
+  "emails": [],
   "fuentes": [
    "https://www.teck.com/",
    "https://www.teck.com/about/contact/",
@@ -1250,11 +1099,7 @@
   "emails": [
    {
     "email": "enquiries@trafigura.com",
-    "tipo": "otro"
-   },
-   {
-    "email": "media@trafigura.com",
-    "tipo": "otro"
+    "tipo": "general"
    }
   ],
   "fuentes": [
@@ -1272,10 +1117,6 @@
    {
     "email": "registro_proveedores@transener.com.ar",
     "tipo": "compras"
-   },
-   {
-    "email": "prensa@transener.com.ar",
-    "tipo": "general"
    }
   ],
   "fuentes": [
@@ -1311,16 +1152,7 @@
   "web": "https://www.upm.uy/"
  },
  "UTE": {
-  "emails": [
-   {
-    "email": "atteacreedores@ute.com.uy",
-    "tipo": "otro"
-   },
-   {
-    "email": "facturapapel@ute.com.uy",
-    "tipo": "otro"
-   }
-  ],
+  "emails": [],
   "fuentes": [
    "https://ute.com.uy",
    "https://ute.com.uy/proveedores/informacion/informacion-de-garantias",
@@ -1337,12 +1169,7 @@
   "revisado": "2026-12-21"
  },
  "Vale": {
-  "emails": [
-   {
-    "email": "meurh@saas.vale.com",
-    "tipo": "otro"
-   }
-  ],
+  "emails": [],
   "fuentes": [
    "https://vale.com",
    "https://vale.com/contacts",
@@ -1360,12 +1187,7 @@
   "web": "https://vale.com"
  },
  "Vestas": {
-  "emails": [
-   {
-    "email": "vestas@vestas.com",
-    "tipo": "otro"
-   }
-  ],
+  "emails": [],
   "fuentes": [
    "https://www.vestas.com/en",
    "https://www.vestas.com/en/about/our-locations"
@@ -1385,16 +1207,7 @@
   "revisado": "2026-12-22"
  },
  "Vista Energy": {
-  "emails": [
-   {
-    "email": "in@vistaenergy.com",
-    "tipo": "otro"
-   },
-   {
-    "email": "ir@vistaenergy.com",
-    "tipo": "otro"
-   }
-  ],
+  "emails": [],
   "fuentes": [
    "https://www.vistaenergy.com/",
    "https://www.vistaenergy.com/contacto",
@@ -1416,18 +1229,6 @@
    {
     "email": "proveedoresweatherford.quito@weatherford.com",
     "tipo": "compras"
-   },
-   {
-    "email": "recepcionde.facturas@weatherford.com",
-    "tipo": "general"
-   },
-   {
-    "email": "acctspaycanada@weatherford.com",
-    "tipo": "otro"
-   },
-   {
-    "email": "acctspaychile@weatherford.com",
-    "tipo": "otro"
    }
   ],
   "fuentes": [

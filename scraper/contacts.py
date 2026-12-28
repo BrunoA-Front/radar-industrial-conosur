@@ -46,7 +46,7 @@ TAGS = re.compile(r"<[^>]+>")
 
 EMAIL_KIND = [
     ("compras", re.compile(r"compra|proveedor|procure|purchas|suministr|abastec|supply|vendor|fornecedor|suprimento", re.I)),
-    ("general", re.compile(r"^(info|contacto|contact|contato|consultas|comercial|ventas|administracion|recepcion|prensa|atencion)", re.I)),
+    ("general", re.compile(r"^(info|contacto|contact|contato|consultas|comercial|ventas|administracion|enquiries|atencion)", re.I)),
 ]
 
 
@@ -75,10 +75,17 @@ def kind_of(email):
     for kind, rx in EMAIL_KIND:
         if rx.search(local):
             return kind
-    # nombre.apellido o similares: personales, no se guardan
-    if "." in local or "_" in local or len(local) > 14:
-        return None
-    return "otro"
+    # Todo lo demás puede ser de una persona (inicial + apellido) o de otra área: no se guarda
+    return None
+
+
+def limpiar_guardados(cache):
+    """Aplica la regla actual también a los mails ya guardados en corridas anteriores."""
+    for entry in cache.values():
+        if "emails" in entry:
+            entry["emails"] = [{"email": e["email"], "tipo": kind_of(e["email"])}
+                               for e in entry["emails"] if kind_of(e["email"])]
+    return cache
 
 
 def clean_phone(p):
@@ -151,7 +158,7 @@ def scan_site(start_url):
         phones.extend(p for p in p2 if p not in phones)
         if not portal and label.startswith("/") and SUPPLIER.search(label) and len(page) > 3000 and u2.rstrip("/") != final.rstrip("/"):
             portal = u2
-    order = {"compras": 0, "general": 1, "otro": 2}
+    order = {"compras": 0, "general": 1}
     return {
         "web": final,
         "portal": portal,
@@ -213,7 +220,7 @@ def main():
     # el directorio completo también se revisa, aunque la empresa todavía no salió en noticias
     for name in WEBS:
         counts.setdefault(name, 0)
-    cache = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
+    cache = limpiar_guardados(json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {})
 
     today = dt.date.today()
     def due(name):

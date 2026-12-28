@@ -8,6 +8,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scraper"))
 
 from classify import classify, find_companies, find_parties  # noqa: E402
 from proyectos import find_project  # noqa: E402
+from contacts import kind_of, limpiar_guardados  # noqa: E402
+from montos import find_monto  # noqa: E402
 from collect import process, strip_source_suffix  # noqa: E402
 from gazetteer import resolve_location  # noqa: E402
 
@@ -36,6 +38,8 @@ class TestRelevancia(unittest.TestCase):
         "Aumentan las tarifas de gas en Buenos Aires desde noviembre",
         "Boca ganó el clásico y amplía su ventaja en el torneo",
         "La inflación de septiembre fue de 2,1%",
+        "SAMU cobre 100% dos municípios de Minas Gerais após expansão",
+        "Brasil prepara submarino nuclear de R$ bilhões e amplia capacidade da indústria naval em Itaguaí",
     ]
 
     def test_positivas(self):
@@ -107,6 +111,40 @@ class TestProyectos(unittest.TestCase):
 
     def test_ciudad_no_es_proyecto(self):
         self.assertIsNone(find_project("Nueva planta en Perito Moreno, Santa Cruz"))
+
+
+class TestContactos(unittest.TestCase):
+    def test_no_guarda_mails_de_personas(self):
+        for mail in ("jperez@empresa.cl", "juan.perez@empresa.cl", "careers@empresa.com", "ir@empresa.com"):
+            with self.subTest(mail=mail):
+                self.assertIsNone(kind_of(mail))
+
+    def test_guarda_canales_de_empresa(self):
+        self.assertEqual(kind_of("reg_proveedores@empresa.com"), "compras")
+        self.assertEqual(kind_of("info@empresa.com"), "general")
+
+    def test_limpia_lo_ya_guardado(self):
+        c = limpiar_guardados({"X": {"emails": [{"email": "jperez@x.cl", "tipo": "otro"}, {"email": "info@x.cl", "tipo": "general"}]}})
+        self.assertEqual([e["email"] for e in c["X"]["emails"]], ["info@x.cl"])
+
+
+class TestMontos(unittest.TestCase):
+    CASOS = {
+        "invertirán US$ 1.068 millones en Vaca Muerta": ("US$", 1068),
+        "parque solar de US$ 6,5 millones": ("US$", 6.5),
+        "hasta u$s76,000 millones para ampliar": ("US$", 76000),
+        "un plan de USD 23 mil millones": ("US$", 23000),
+        "usina de R$ 1,2 bilhão na Bahia": ("R$", 1200),
+        "mina de cobre de US$457M": ("US$", 457),
+    }
+
+    def test_montos(self):
+        for t, (mon, mill) in self.CASOS.items():
+            with self.subTest(t=t):
+                self.assertEqual(find_monto(t), {"moneda": mon, "millones": mill})
+
+    def test_precio_no_es_inversion(self):
+        self.assertIsNone(find_monto("Petróleo acima de US$ 100 pressiona economia"))
 
 
 class TestProceso(unittest.TestCase):

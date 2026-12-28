@@ -23,7 +23,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 
 import config  # noqa: E402
-from classify import classify, find_parties, normalize  # noqa: E402
+from classify import classify, find_parties, is_blocked, normalize  # noqa: E402
+from montos import find_monto  # noqa: E402
 from proyectos import find_project  # noqa: E402
 from gazetteer import COUNTRY_CENTROIDS, PLACES, resolve_location  # noqa: E402
 
@@ -176,6 +177,7 @@ def process(raw, feed_country, feed_name):
         "companies": companies,
         "contractors": contractors,
         "project": find_project(title, summary),
+        "monto": find_monto(title),
     }
 
 
@@ -188,6 +190,19 @@ def load_existing():
         except json.JSONDecodeError:
             print("news.json dañado; se empieza de cero", file=sys.stderr)
     return []
+
+
+def refresh(items):
+    """Aplica las mejoras de los diccionarios y filtros también a lo ya guardado."""
+    out = {}
+    for it in items:
+        if is_blocked(it["title"]):
+            continue
+        it["companies"], it["contractors"] = find_parties(it["title"], it.get("summary", ""))
+        it["project"] = find_project(it["title"], it.get("summary", ""))
+        it["monto"] = find_monto(it["title"])
+        out[it["id"]] = it
+    return out
 
 
 def save(items, source_report, started):
@@ -236,11 +251,7 @@ def main():
     else:
         sources = build_sources(args.days)
 
-    existing = {it["id"]: it for it in load_existing()}
-    # Las mejoras del diccionario de empresas y proyectos se aplican también a lo ya guardado
-    for it in existing.values():
-        it["companies"], it["contractors"] = find_parties(it["title"], it.get("summary", ""))
-        it["project"] = find_project(it["title"], it.get("summary", ""))
+    existing = refresh(load_existing())
     before = len(existing)
     report = []
     for src in sources:

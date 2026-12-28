@@ -8,19 +8,21 @@ No mide extracción ni producción: mide dónde se están anunciando obras. Entr
 
 ## Qué muestra
 
-- Pantalla de inicio con un radar: al tocar **Iniciar radar** cuenta las noticias del día, la semana y el mes, y después abre el mapa.
+- Pantalla de inicio con un radar: al tocar **Ver las obras** resume lo que hay cargado y abre el mapa.
+- **Buscador** por empresa, obra o provincia.
+- **Obras:** lista de las más nombradas, con el monto que más se repite en los titulares (`scraper/montos.py`).
 - Mapa 3D de Latinoamérica en bloque, con tres niveles según el zoom: **países**, **provincias** y **ciudades o polos**.
 - Cada punto es una columna: el color indica el rubro (oil & gas, minería, energía) y la altura, la cantidad de noticias.
-- Al pasar el mouse: rubro, cantidad de noticias, empresas y si hay RIGI. Al hacer clic: las noticias de las que sale ese punto, con enlace a la fuente.
+- Al pasar el mouse: rubro, cantidad de noticias, empresas y si se menciona el RIGI. Al hacer clic: las noticias de las que sale ese punto, con enlace a la fuente.
 - Filtros por rubro y período, ranking de zonas y de empresas.
 - **Novedades:** proyectos con noticias de las últimas 48 horas, marcados NUEVO en el mapa.
-- **Fichas por proyecto:** junta las noticias de una misma obra, con el dueño del proyecto y el **segundo anillo** (quién ejecuta la obra: EPC, constructora o empresa de servicios).
-- **Contactos públicos de empresa:** portal de proveedores, mail de compras o general y teléfono, con la fuente. Los datos salen de la web oficial (`scraper/empresas.py`) o, si no está cargada, de una búsqueda automática en Wikidata marcada "sin verificar". Nunca se guardan mails personales.
+- **Fichas por proyecto:** junta las noticias de una misma obra, con las empresas que nombran las noticias y **quién ejecuta la obra** (EPC, constructora o empresa de servicios).
+- **Contactos públicos de empresa:** portal de proveedores, mail de compras o general y teléfono, con la fuente. Los datos salen de la web oficial (`scraper/empresas.py`) o, si no está cargada, de una búsqueda automática en Wikidata marcada "sin verificar". Solo se guardan mails de compras o generales; el resto se descarta porque puede ser de una persona.
 
 ## Cómo funciona
 
 ```
-GitHub Actions (todos los días, 06:17 ART)
+GitHub Actions (una vez por día)
   └─ scraper/collect.py
        ├─ Google News RSS: 4 búsquedas por país (+1 de RIGI en Argentina)
        ├─ RSS de medios especializados (EconoJournal, Energía Estratégica, Minería Chilena, epbr…)
