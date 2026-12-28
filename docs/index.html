@@ -19,7 +19,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23FFC20E'/%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%231D1F22' stroke-width='2.5'/%3E%3Cpath d='M16 16 24 8' stroke='%231D1F22' stroke-width='3'/%3E%3C/svg%3E">
   <link rel="preload" href="fonts/saira-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.css">
-  <link rel="stylesheet" href="style.css?v=10">
+  <link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
 
@@ -58,8 +58,8 @@
   <main class="app" id="app" aria-hidden="true">
     <header class="top">
       <div class="brand">
-        <strong>Radar de obras</strong>
-        <span id="updated"></span>
+        <h1>Radar de obras</h1>
+        <span id="updated" role="status"></span>
       </div>
       <input type="search" id="q" class="search" placeholder="Buscar empresa, obra o provincia" aria-label="Buscar empresa, obra o provincia" autocomplete="off">
       <div class="chips" id="f-sector" role="group" aria-label="Sector"></div>
@@ -68,7 +68,7 @@
     </header>
 
     <div class="stage">
-      <div id="map" aria-label="Mapa 3D de actividad"></div>
+      <div id="map" role="region" aria-label="Mapa de obras. La misma información está en la lista."></div>
       <nav class="levels" aria-label="Nivel de detalle">
         <div class="segmented" id="levels"></div>
         <span class="hint" id="level-hint"></span>
@@ -101,6 +101,6 @@
   </main>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.js"></script>
-  <script src="app.js?v=10"></script>
+  <script src="app.js?v=11"></script>
 </body>
 </html>

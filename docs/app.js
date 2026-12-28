@@ -322,7 +322,11 @@
     const missing = !ask.rubro ? "Elegí a qué se dedica tu empresa."
       : ask.rubro === "otro" && !text ? "Contanos qué hace tu empresa."
       : !ask.sectors.size ? "Elegí al menos un tipo de proyecto." : !$("accept").checked ? NEED_TERMS : "";
-    if (askError(missing)) return;
+    if (askError(missing)) {
+      (!ask.rubro ? $("ask-rubro") : ask.rubro === "otro" && !text ? $("ask-otro")
+        : !ask.sectors.size ? $("ask-sector").firstElementChild : $("accept")).focus();
+      return;
+    }
     acceptTerms();
     Object.assign(state, { rubro: ask.rubro, rubroText: text, sectors: new Set(ask.sectors), country: ask.country, period: 90 });
     const params = new URLSearchParams({ sectores: [...ask.sectors].join(",") });
@@ -432,6 +436,7 @@
     run++;
     $("app").setAttribute("aria-hidden", "false");
     $("app").inert = false;
+    focusTitle();
     if (map && map.loaded()) flyHome();
     if (!state.items.length) {
       showNotice("Todavía no hay noticias", "La recolección automática corre todos los días. Volvé a entrar más tarde.");
@@ -844,8 +849,8 @@
           ${amount ? `<div><dt>Monto</dt><dd>${esc(amount)}, el que más citan las noticias</dd></div>` : ""}
           ${p.rigi ? `<div><dt>RIGI</dt><dd>${p.items.length === 1 ? "Lo menciona la noticia" : `Lo mencionan ${p.rigi} de ${p.items.length} noticias`}</dd></div>` : ""}
         </dl>
-        ${contacts ? `<h4>Contactos</h4>${contacts}` : ""}
-        <h4>Noticias</h4>${newsList(p.items)}
+        ${contacts ? `<h3>Contactos</h3>${contacts}` : ""}
+        <h3>Noticias</h3>${newsList(p.items)}
       </div>
     </details>`;
   }
@@ -915,15 +920,15 @@
         </div>` : `<div class="match empty"><button type="button" id="ask-again">Buscar oportunidades para mi empresa</button></div>`)
         + `<h2>${{ proyectos: state.rubro ? "Tus oportunidades" : "Obras en el radar", novedades: "Novedades", zonas: "Dónde hay más obras", empresas: "Empresas más nombradas" }[v.tab]}</h2>
         <p>${v.tab === "novedades" ? "Con noticias de las últimas 48 horas." : esc(periodText().replace(/^./, (c) => c.toUpperCase())) + { proyectos: ", las más nombradas primero.", zonas: ". Tocá una zona para ver sus obras.", empresas: ". Tocá una para ver sus obras y contactos." }[v.tab]}</p>
-        <div class="tabs" role="tablist">
-          <button type="button" role="tab" data-tab="proyectos" aria-selected="${v.tab === "proyectos"}">Obras</button>
-          <button type="button" role="tab" data-tab="novedades" aria-selected="${v.tab === "novedades"}">Novedades</button>
-          <button type="button" role="tab" data-tab="zonas" aria-selected="${v.tab === "zonas"}">${esc(lvl.label)}</button>
-          <button type="button" role="tab" data-tab="empresas" aria-selected="${v.tab === "empresas"}">Empresas</button>
+        <div class="tabs" role="group" aria-label="Qué ver en la lista">
+          <button type="button" data-tab="proyectos" aria-pressed="${v.tab === "proyectos"}">Obras</button>
+          <button type="button" data-tab="novedades" aria-pressed="${v.tab === "novedades"}">Novedades</button>
+          <button type="button" data-tab="zonas" aria-pressed="${v.tab === "zonas"}">${esc(lvl.label)}</button>
+          <button type="button" data-tab="empresas" aria-pressed="${v.tab === "empresas"}">Empresas</button>
         </div>`;
       $("ask-again").addEventListener("click", reopenAsk);
       $("ask-clear")?.addEventListener("click", () => { clearProfile(); resetView(); });
-      head.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => { state.view.tab = b.dataset.tab; renderDrawer(); }));
+      head.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => { state.view.tab = b.dataset.tab; keepingFocus(renderDrawer); }));
       body.innerHTML = v.tab === "proyectos" ? projectList(state.items.filter(passes), true) : v.tab === "novedades" ? newsFeed() : v.tab === "zonas" ? zoneRanking() : companyRanking();
       body.querySelectorAll("[data-zone]").forEach((b) => b.addEventListener("click", () => openZone(state.level, b.dataset.zone, true)));
       body.querySelectorAll("[data-company]").forEach((b) => b.addEventListener("click", () => openCompany(b.dataset.company)));
@@ -976,6 +981,7 @@
   function openZone(level, key, fly) {
     state.view = { type: "zone", level, key, fromTab: state.view.tab || state.view.fromTab };
     renderDrawer();
+    focusTitle();
     const g = state.groups[level].find((x) => x.key === key);
     if (fly && g && map) {
       const next = level === "country" ? 4.9 : level === "prov" ? 6.9 : Math.max(map.getZoom(), 7.2);
@@ -987,12 +993,14 @@
     state.company = name;
     state.view = { type: "company", name, fromTab: state.view.tab || state.view.fromTab };
     update();
+    focusTitle();
   }
 
   function closeDetail() {
     const wasCompany = state.view.type === "company";
     state.view = { type: "ranking", tab: state.view.fromTab || (wasCompany ? "empresas" : "zonas") };
     if (wasCompany) { state.company = null; update(); } else renderDrawer();
+    focusTitle();
   }
 
   function showNotice(title, text) {
@@ -1005,7 +1013,21 @@
   // Ciclo
   // ---------------------------------------------------------------------------
 
-  function update() {
+  // Al redibujar botones, el teclado sigue parado en el mismo lugar
+  function keepingFocus(draw) {
+    const el = document.activeElement;
+    const box = el?.closest?.("#f-sector, #f-period, #levels, .tabs");
+    const pos = box ? [...box.children].indexOf(el) : -1;
+    draw();
+    if (pos >= 0) (box.id ? $(box.id) : document.querySelector(".tabs"))?.children[pos]?.focus({ preventScroll: true });
+  }
+  const focusTitle = () => {
+    const h = $("drawer-head").querySelector("h2");
+    if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+  };
+
+  function update() { keepingFocus(draw); }
+  function draw() {
     buildGroups();
     renderFilters();
     renderLevels();
@@ -1046,7 +1068,7 @@
   $("ask").addEventListener("submit", submitAsk);
   $("accept").addEventListener("change", () => askError(""));
   $("all").addEventListener("click", () => {
-    if (askError($("accept").checked ? "" : NEED_TERMS)) return;
+    if (askError($("accept").checked ? "" : NEED_TERMS)) { $("accept").focus(); return; }
     acceptTerms();
     clearProfile(); track("ver_todas"); startRadar(); });
   $("app").inert = true;
