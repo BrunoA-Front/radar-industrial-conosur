@@ -6,6 +6,28 @@ No mide extracción ni producción: mide dónde se están anunciando obras. Entr
 
 **Web:** https://brunoa-front.github.io/radar-industrial-conosur/
 
+## Cómo se usa
+
+### En la compu
+
+**1. Completás la frase:** a qué te dedicás, qué proyectos te sirven y en qué país.
+
+![Pantalla de inicio con la frase para completar y el radar](capturas/1-pregunta.jpg)
+
+**2. Ves tus oportunidades** en el mapa y en la lista.
+
+![Mapa 3D con las obras y la lista de oportunidades](capturas/2-oportunidades.jpg)
+
+**3. Abrís una obra** para ver empresas, montos, contactos y fuentes.
+
+![Ficha de una obra con empresas, monto y noticias](capturas/3-obra.jpg)
+
+### En el celular
+
+Lista o mapa, uno por vez y a pantalla completa.
+
+![Cuatro pantallas del celular: frase, oportunidades, ficha y mapa](capturas/4-celular.jpg)
+
 ## Qué muestra
 
 - Pantalla de inicio con un radar: al tocar **Ver las obras** abre el mapa sin filtrar.
