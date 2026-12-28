@@ -415,3 +415,37 @@ a.start { display: block; text-align: center; text-decoration: none; }
   .ig main { grid-template-columns: 1fr; padding-top: 18px; gap: 20px; }
 }
 @media (min-width: 1010px) { .ig main { padding-inline: 0; } }
+
+/* ===== Etapa de la obra, por dónde empezar y confianza en los datos ======== */
+
+/* Cinco tramos como los de una barrera de obra: se pintan los que ya pasaron */
+.etapa { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; color: var(--asfalto); }
+.etapa i { width: 46px; height: 9px; border: 1.5px solid currentColor;
+  background: linear-gradient(90deg, var(--vial) calc(var(--n) * 20%), transparent 0); }
+.proj[open] > summary .etapa { color: #fff; }
+.bloque { padding-top: 20px; font: 800 25px/1.05 var(--cartel); }
+.bloque span { margin-left: 4px; padding: 0 8px; background: var(--vial); }
+.bloque + .note.small { padding: 4px 0 12px; }
+.paso { margin: 0 -18px; padding: 14px 18px 15px; background: var(--vial); }
+.pbody .paso h3 { margin: 0 0 4px; font-size: 22px; }
+.paso p { margin: 0; font-size: 16px; line-height: 1.4; }
+.paso .canales { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 9px; }
+.canales a { padding: 3px 0; font-weight: 700; color: var(--asfalto); text-underline-offset: 3px; }
+.checks { margin: 0; padding: 10px 0; list-style: none; border-bottom: 1.5px solid var(--linea); }
+.checks li { display: grid; grid-template-columns: 26px 1fr; padding: 3px 0; font-size: 14.5px; }
+.checks .no { color: var(--gris); }
+.checks .no b { color: var(--oxido); }
+.cartel dd small { display: block; margin-top: 2px; font-size: 13.5px; font-weight: 400; color: var(--gris); }
+.cartel dd small a { color: var(--asfalto); }
+.more summary { padding: 12px 0; font-weight: 700; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.doc table { width: 100%; margin: 10px 0 14px; border-collapse: collapse; font-size: 16px; }
+.doc caption { padding-bottom: 6px; text-align: left; color: var(--gris); font-size: 14.5px; }
+.doc th, .doc td { padding: 9px 0; border-bottom: 1.5px solid var(--linea); text-align: left; font-weight: 400; vertical-align: top; }
+.doc td { padding-left: 16px; text-align: right; font: 800 20px/1.2 var(--cartel); white-space: nowrap; }
+@media (max-width: 860px) {
+  .paso { margin-inline: -16px; padding-inline: 16px; }
+  .paso p { font-size: 17px; }
+  .canales a { padding: 9px 0; }
+  .checks li { font-size: 16px; }
+  .cartel dd small { font-size: 15px; }
+}

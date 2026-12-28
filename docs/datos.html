@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cuánto podés confiar en estos datos. Radar de obras</title>
+  <meta name="description" content="Cuántas noticias lee el radar, cuántas son repetidas, cuánto acierta y qué sesgos tiene.">
+  <meta name="theme-color" content="#FFC20E">
+  <link rel="stylesheet" href="style.css?v=15">
+</head>
+<body class="doc">
+  <header>
+    <a href="./">Volver a Radar de obras</a>
+    <h1>Cuánto podés confiar en estos datos</h1>
+    <p id="fecha">Se recalcula todos los días.</p>
+  </header>
+  <main>
+    <h2>Qué hay hoy en el radar</h2>
+    <table id="hoy"><caption>Cargando los números de hoy.</caption></table>
+
+    <h2>Cuánto acierta con la etapa</h2>
+    <p>Probé las reglas con 150 noticias que no había usado para escribirlas. Cuando el programa dice una etapa, acierta 95 de 101 veces. Con otra muestra, ese acierto debería dar entre 88% y 97%.</p>
+    <p>Cuando no está seguro, no dice nada: le pasó en 49 de las 150, y en 26 de esas la etapa sí se podía deducir. Por eso existe el grupo "Etapa sin confirmar".</p>
+    <p>La etapa correcta de esas 150 noticias la marqué con ayuda de inteligencia artificial, no con un especialista en obras. La prueba se hizo en diciembre de 2026 y mide títulos sueltos, no obras completas. <a href="https://github.com/BrunoA-Front/radar-industrial-conosur/tree/main/tests/evaluacion" target="_blank" rel="noopener">Ver la prueba completa</a>.</p>
+
+    <h2>Qué sesgos tiene</h2>
+    <ul>
+      <li><strong>Prensa no es tamaño.</strong> Una obra muy nombrada no es necesariamente más grande ni mejor para vos. Por eso el orden no usa la cantidad de noticias.</li>
+      <li><strong>Argentina pesa de más.</strong> <span id="pais">Es el país con más noticias en el radar.</span> No significa que haya menos obras en los demás países.</li>
+      <li><strong>Las empresas grandes aparecen más.</strong> El programa reconoce una lista de empresas. Una obra de una empresa chica puede quedar en "Otras noticias del sector".</li>
+      <li><strong>Casi nunca se sabe quién construye.</strong> <span id="contratista">Pocas noticias nombran a la contratista.</span> Cuando falta, el radar te dice a quién preguntarle.</li>
+      <li><strong>Lee títulos, no notas completas.</strong> Si un dato está solo adentro de la nota, no lo ve.</li>
+      <li><strong>Todavía se escapan repetidas.</strong> Algunas noticias iguales están contadas dos veces porque los títulos son muy distintos.</li>
+    </ul>
+
+    <h2>Cómo usarlo para decidir</h2>
+    <p>Usalo para elegir a quién llamar primero, no para calcular cuánto vas a vender. Antes de invertir tiempo en una obra, abrí la noticia que prueba la etapa y confirmala con la empresa.</p>
+  </main>
+  <script>
+    fetch("data/calidad.json", { cache: "no-cache" }).then((r) => r.json()).then((d) => {
+      const n = (x) => x.toLocaleString("es-AR"), pct = (a, b) => Math.round((100 * a) / b) + "%";
+      const abiertas = d.obras - (d.etapas.sin_dato || 0) - (d.etapas.terminada || 0);
+      const rows = [
+        ["Noticias leídas, de " + n(d.medios) + " medios", n(d.notas)],
+        ["Repetidas que no cuento", n(d.notas - d.hechos)],
+        ["Noticias distintas", n(d.hechos)],
+        ["Noticias distintas que nombran una empresa conocida", pct(d.con_empresa, d.hechos)],
+        ["Obras que se pueden identificar", n(d.obras)],
+        ["Obras abiertas con etapa conocida", n(abiertas)],
+        ["Obras con etapa que dice un solo medio", n(d.un_solo_medio)],
+      ];
+      document.getElementById("hoy").innerHTML = "<caption>Últimos doce meses, todos los países y sectores.</caption><tbody>" + rows.map(([a, b]) => `<tr><th scope="row">${a}</th><td>${b}</td></tr>`).join("") + "</tbody>";
+      document.getElementById("fecha").textContent = "Números del " + new Date(d.actualizado).toLocaleDateString("es-AR") + ". Se recalculan todos los días.";
+      document.getElementById("pais").textContent = pct(d.paises.AR || 0, d.hechos) + " de las noticias son de Argentina.";
+      document.getElementById("contratista").textContent = "Solo " + n(d.con_contratista) + " de " + n(d.hechos) + " noticias nombran a la contratista.";
+    }).catch(() => { document.querySelector("#hoy caption").textContent = "No se pudieron cargar los números de hoy. Probá más tarde."; });
+  </script>
+</body>
+</html>

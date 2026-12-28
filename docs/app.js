@@ -30,6 +30,27 @@
       rx: /planta|usina|compresor|bomba|parque|subesta|linea|linha|equip|bateria|turbina|solar|eolic|concentradora|ampli|fabrica|refiner|refinar/ },
     otro: { label: "Otro", who: "", rx: null },
   };
+  // Etapa de la obra (la decide scraper/obras.py con la noticia que la prueba)
+  const ETAPAS = {
+    anunciada: { label: "Anunciada", n: 1 },
+    aprobada: { label: "Aprobada", n: 2 },
+    contratando: { label: "Contratando", n: 3 },
+    construccion: { label: "En construcción", n: 4 },
+    terminada: { label: "Terminada", n: 5 },
+  };
+  // En qué etapas conviene moverse según el rubro. Es un criterio, no un dato: se cambia acá.
+  const MOMENTO = {
+    ingenieria: ["anunciada", "aprobada", "contratando"],
+    metalurgica: ["aprobada", "contratando", "construccion"],
+    montaje: ["aprobada", "contratando", "construccion"],
+    equipos: ["aprobada", "contratando", "construccion"],
+    transporte: ["contratando", "construccion"],
+    servicios: ["construccion", "terminada"],
+    otro: ["aprobada", "contratando", "construccion"],
+  };
+  // A qué área conviene hablarle en cada empresa
+  const AREA = { ingenieria: "proyectos", montaje: "contratos", transporte: "logística", servicios: "mantenimiento" };
+  const RECIENTE = 30;  // días
   const PERIODS = [
     { days: 7, label: "Semana" },
     { days: 30, label: "Mes" },
@@ -78,6 +99,7 @@
     level: isMobile() ? "prov" : "country",
     view: { type: "ranking", tab: "proyectos" },   // o { type: "zone", level, key } / { type: "company", name }
     contacts: {},
+    obras: {},        // ficha de cada obra: nombre, etapa, noticia que la prueba y monto
     groups: { country: [], prov: [], city: [] },
     hasProvinces: false,
   };
@@ -91,6 +113,9 @@
   const NEW_DAYS = 2;  // "NUEVO" = últimas 48 horas
   const isNew = (it) => daysAgo(it.date) <= NEW_DAYS;
   const contractorsOf = (it) => it.contractors || [];
+  // Un hecho contado por diez medios es una sola noticia: todo se cuenta así
+  const facts = (items) => new Set(items.map((it) => it.hecho || it.id)).size;
+  const countNews = (items) => plural(facts(items), "noticia", "noticias");
 
   async function getJSON(url) {
     const res = await fetch(url, { cache: "no-cache" });
@@ -166,7 +191,8 @@
       }
       addTo(city.get(ck), it);
     }
-    const sort = (m) => [...m.values()].sort((a, b) => b.items.length - a.items.length);
+    [country, prov, city].forEach((m) => m.forEach((g) => { g.n = facts(g.items); }));
+    const sort = (m) => [...m.values()].sort((a, b) => b.n - a.n);
     state.groups = { country: sort(country), prov: sort(prov), city: sort(city) };
   }
 
@@ -282,7 +308,7 @@
     const secs = Object.keys(SECTORS).filter((s) => state.sectors.has(s)).map((s) => SECTORS[s].label.toLowerCase());
     return `${who()} que apunta a ${joinY(secs)}${state.country ? ` en ${COUNTRIES[state.country]}` : ""}`;
   }
-  const opportunities = () => buildProjects(state.items.filter(passes)).filter((p) => !p.general);
+  const opportunities = () => buildProjects(state.items.filter(passes)).filter(isOpen);
 
   // Clarity se carga recién cuando la persona acepta los términos (ver terminos.html)
   const TERMS = "2026-12-28-2";  // cambiar la fecha si cambian los términos: se vuelve a pedir la aceptación
@@ -376,9 +402,11 @@
     resetView();
     placeBlips(state.groups.city);
     const items = state.items.filter(passes);
-    await logLine("Noticias revisadas", state.items.length, 500);
+    await logLine("Noticias leídas", state.items.length, 500);
     if (mine !== run) return;
-    await logLine(state.rubro ? "Noticias que te pueden servir" : "Noticias de los últimos 3 meses", items.length, 500);
+    await logLine("Repetidas que no cuento", state.items.length - facts(state.items), 500);
+    if (mine !== run) return;
+    await logLine(state.rubro ? "Noticias que te pueden servir" : "Noticias de los últimos 3 meses", facts(items), 500);
     if (mine !== run) return;
     const n = opportunities().length;
     const fin = document.createElement("li");
@@ -468,7 +496,7 @@
   }
   // Al tocar una columna en el celular: resumen corto y botón para ver sus obras
   function showSpot(g) {
-    $("spot").innerHTML = `<div><strong>${esc(g.label)}</strong><span>${plural(g.items.length, "noticia", "noticias")}</span></div>
+    $("spot").innerHTML = `<div><strong>${esc(g.label)}</strong><span>${plural(g.n, "noticia", "noticias")}</span></div>
       <button type="button" class="start" id="spot-go">Ver obras</button>`;
     $("spot").hidden = false;
     $("spot-go").addEventListener("click", () => { showPane("list"); focusTitle(); });
@@ -489,11 +517,11 @@
 
   function dotsGeoJSON(level) {
     const groups = state.groups[level];
-    const max = Math.max(1, ...groups.map((g) => g.items.length));
+    const max = Math.max(1, ...groups.map((g) => g.n));
     return {
       type: "FeatureCollection",
       features: groups.map((g, id) => {
-        const k = Math.sqrt(g.items.length / max);
+        const k = Math.sqrt(g.n / max);
         return {
           type: "Feature",
           id,
@@ -720,7 +748,7 @@
       ${Object.keys(g.contractors).length ? `<div class="co">Contratistas: <strong>${esc(Object.keys(g.contractors).slice(0, 3).join(", "))}</strong></div>` : ""}
       ${g.fresh ? `<div class="co fresh">${plural(g.fresh, "nueva en 48 h", "nuevas en 48 h")}</div>` : ""}
       ${g.rigi ? `<div class="co">${plural(g.rigi, "noticia menciona", "noticias mencionan")} RIGI</div>` : ""}
-      <div class="cta">${plural(g.items.length, "noticia", "noticias")}. Clic para ver proyectos y contactos.</div>`;
+      <div class="cta">${plural(g.n, "noticia", "noticias")}. Clic para ver proyectos y contactos.</div>`;
   }
 
   // ---------------------------------------------------------------------------
@@ -775,7 +803,7 @@
   }
 
   function renderStatus() {
-    const n = state.items.filter(passes).length;
+    const n = facts(state.items.filter(passes));
     $("updated").textContent = `${plural(n, "noticia", "noticias")}${state.updated ? `, actualizado el ${fmtDate(state.updated)}` : ""}`;
   }
 
@@ -791,11 +819,22 @@
 
   function newsList(items) {
     if (!items.length) return `<p class="note">No hay noticias con estos filtros.</p>`;
-    const sorted = [...items].sort((a, b) => (a.date < b.date ? 1 : -1));
-    return `<ul class="news">${sorted.map((it) => `<li>
-      <div class="meta"><span>${fmtDate(it.date)}</span><span>${esc(it.source)}</span><span>${esc([it.city, it.admin1, COUNTRIES[it.country]].filter(Boolean).join(", "))}</span></div>
+    const byFact = new Map();
+    [...items].sort((a, b) => (a.date < b.date ? 1 : -1)).forEach((it) => {
+      const k = it.hecho || it.id;
+      byFact.set(k, [...(byFact.get(k) || []), it]);
+    });
+    const rows = [...byFact.values()].map((list) => {
+      const it = list[0];
+      const rest = new Set(list.map((x) => x.source)).size - 1;
+      return `<li>
+      <div class="meta"><span>${fmtDate(it.date)}</span><span>${esc(it.source)}${rest ? ` y ${plural(rest, "medio más", "medios más")}` : ""}</span><span>${esc([it.city, it.admin1, COUNTRIES[it.country]].filter(Boolean).join(", "))}</span></div>
       <a href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.title)}</a>
-      <div class="tags">${sectorMarks(it.sectors)}${it.signals.map((s) => `<span>${SIGNALS[s]}</span>`).join("")}</div></li>`).join("")}</ul>`;
+      <div class="tags">${sectorMarks(it.sectors)}${it.signals.map((s) => `<span>${SIGNALS[s]}</span>`).join("")}</div></li>`;
+    });
+    const FIRST = 8;
+    return `<ul class="news">${rows.slice(0, FIRST).join("")}</ul>${rows.length > FIRST
+      ? `<details class="more"><summary>Ver ${plural(rows.length - FIRST, "noticia más", "noticias más")}</summary><ul class="news">${rows.slice(FIRST).join("")}</ul></details>` : ""}`;
   }
 
   // --- Proyectos y contactos ---------------------------------------------------
@@ -806,21 +845,17 @@
   function buildProjects(items) {
     const byKey = new Map();
     for (const it of items) {
-      const owner = it.companies[0] || contractorsOf(it)[0] || "";
-      const key = it.project ? `p:${it.project}` : `a:${owner}|${it.sectors[0]}|${it.country}|${it.admin1 || ""}|${it.city || ""}`;
+      const key = it.obra || "";
       if (!byKey.has(key)) {
-        const sector = SECTORS[it.sectors[0]]?.label || "Obra";
+        const f = state.obras[key] || {};
         byKey.set(key, {
-          key,
-          name: it.project || (owner ? `${owner} en ${placeOf(it)}` : `${sector} en ${placeOf(it)}`),
-          general: !it.project && !owner,
+          key, name: f.nombre || "", general: !key, etapa: f.etapa || null, prueba: f.prueba, medios: f.medios || 0,
+          previa: f.previa, monto: f.monto || null, varias: f.varias,
           items: [], owners: {}, contractors: {}, sectors: {}, places: {}, rigi: 0, last: it.date, fresh: 0,
         });
       }
       const p = byKey.get(key);
       p.items.push(it);
-      it.companies.forEach((c) => { p.owners[c] = (p.owners[c] || 0) + 1; });
-      contractorsOf(it).forEach((c) => { p.contractors[c] = (p.contractors[c] || 0) + 1; });
       it.sectors.forEach((s) => { p.sectors[s] = (p.sectors[s] || 0) + 1; });
       const pl = [it.city, it.admin1, COUNTRIES[it.country]].filter(Boolean).join(", ");
       p.places[pl] = (p.places[pl] || 0) + 1;
@@ -828,25 +863,66 @@
       if (isNew(it)) p.fresh += 1;
       if (it.date > p.last) p.last = it.date;
     }
-    return [...byKey.values()].sort((a, b) => (b.fresh - a.fresh) || (a.last < b.last ? 1 : -1));
+    // Quién es la dueña y quién la ejecuta no dependen de los filtros
+    for (const it of state.items) {
+      const p = it.obra && byKey.get(it.obra);
+      if (!p || p.general) continue;
+      it.companies.forEach((c) => { p.owners[c] = (p.owners[c] || 0) + 1; });
+      contractorsOf(it).forEach((c) => { p.contractors[c] = (p.contractors[c] || 0) + 1; });
+    }
+    const list = [...byKey.values()];
+    list.forEach(judge);
+    return list.sort(byChance);
   }
 
-  // Monto que más se repite entre las notas del proyecto (a igualdad, el más reciente). No se suman.
-  function topAmount(items) {
-    const seen = new Map();
-    [...items].sort((a, b) => (a.date < b.date ? 1 : -1)).forEach((it) => {
-      if (!it.monto) return;
-      const k = `${it.monto.moneda} ${fmtNum(it.monto.millones)} M`;
-      seen.set(k, (seen.get(k) || 0) + 1);
-    });
-    return [...seen.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || "";
+  const topOwner = (p) => Object.entries(p.owners).sort((a, b) => b[1] - a[1])[0]?.[0] || "";
+  // Para ordenar no se usa cuánta prensa tuvo la obra: se usan tres preguntas, y después la fecha
+  const usefulStages = () => MOMENTO[state.rubro] || MOMENTO.otro;
+  function judge(p) {
+    const who = Object.keys(p.contractors)[0] || topOwner(p);
+    p.checks = [
+      { ok: usefulStages().includes(p.etapa), yes: "Está en una etapa en la que te pueden contratar", no: p.etapa ? "No está en la etapa que más le sirve a tu rubro" : "" },
+      { ok: daysAgo(p.last) <= RECIENTE, yes: "Tuvo noticias en los últimos 30 días", no: "Hace más de un mes que no tiene noticias" },
+      { ok: hasContact(who), yes: `Hay un contacto publicado de ${who}`, no: who ? `No encontré un contacto publicado de ${who}` : "Las noticias no nombran a la empresa" },
+    ];
+    p.score = p.checks.filter((c) => c.ok).length;
+  }
+  const byChance = (a, b) => (b.score - a.score) || (a.last < b.last ? 1 : -1);
+  // Oportunidad: obra con etapa conocida y sin terminar (las terminadas solo le sirven a mantenimiento)
+  const isOpen = (p) => Boolean(!p.general && p.etapa && (p.etapa !== "terminada" || usefulStages().includes("terminada")));
+
+  function amountText(p) {
+    if (!p.monto) return "";
+    const [moneda, millones] = p.monto.split("|");
+    return `${moneda} ${fmtNum(Number(millones))} M`;
   }
 
-  // Se calcula con todas las notas de la obra, para que no cambie según los filtros
-  let amounts = null;
-  function amountOf(key) {
-    amounts ??= new Map(buildProjects(state.items).map((p) => [p.key, topAmount(p.items)]));
-    return amounts.get(key) || "";
+  // Por dónde empezar: a quién hablarle y qué preguntarle, según la etapa y quién aparece en las noticias
+  function firstStep(p) {
+    const owner = topOwner(p);
+    const builder = Object.keys(p.contractors)[0];
+    if (builder && p.etapa !== "terminada") return { name: builder, text: `Hablá con ${builder}: las noticias la nombran como contratista. Preguntale qué piensa subcontratar.` };
+    if (!owner) return { name: "", text: "Las noticias no nombran a la empresa. Abrí la que prueba la etapa y buscá quién está detrás." };
+    const text = {
+      anunciada: `Anotate como proveedor de ${owner}. Todavía no hay obra: sirve para que te conozcan, no para cotizar.`,
+      aprobada: `Preguntale a ${owner} qué contratista va a hacer la obra. Es quien después reparte el trabajo.`,
+      contratando: `Preguntale a ${owner} quiénes cotizan o quién ganó, y ofrecete como subcontratista.`,
+      construccion: `Preguntale a ${owner} quién construye. Las noticias no lo dicen, y es quien subcontrata ahora.`,
+      terminada: `Ofrecele mantenimiento a ${owner}: la obra ya funciona.`,
+    }[p.etapa] || `Antes de ofrecer algo, averiguá con ${owner} en qué etapa está.`;
+    return { name: owner, text };
+  }
+  function bestContact(name) {
+    const c = state.contacts[name];
+    if (!hasContact(name)) return "";
+    const mail = (c.emails || []).find((e) => e.tipo === "compras") || (c.emails || [])[0];
+    if (c.portal) return `<a href="${esc(c.portal)}" target="_blank" rel="noopener">Portal de proveedores de ${esc(name)}</a>`;
+    if (mail) return `<a href="mailto:${esc(mail.email)}">${esc(mail.email)}</a>`;
+    return `<a href="tel:${esc(c.telefonos[0].replace(/[^\d+]/g, ""))}">${esc(c.telefonos[0])}</a>`;
+  }
+  function linkedinSearch(name) {
+    const area = AREA[state.rubro] || "compras";
+    return `<a href="https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(`${area} ${name}`)}" target="_blank" rel="noopener">Buscar gente de ${area} en LinkedIn</a>`;
   }
 
   const contractorRole = (name) =>
@@ -884,29 +960,44 @@
     return `<div class="ccard${role === "contratista" ? " ring" : ""}${big ? " big" : ""}"><div class="chead"><strong>${esc(name)}</strong>${roleTag}</div>${body}</div>`;
   }
 
+  function stageMark(p) {
+    const e = ETAPAS[p.etapa];
+    return e ? `<span class="etapa" style="--n:${e.n}"><i></i>${e.label}</span>` : "";
+  }
+  function stageProof(p) {
+    const it = state.items.find((x) => x.id === p.prueba);
+    if (!it) return "";
+    return `<small>Lo dice <a href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.source)}</a>, ${fmtDate(it.date)}. ${p.medios > 1
+      ? `${fmtNum(p.medios)} medios la ubican en esta etapa.` : "Es un solo medio: confirmalo antes de llamar."}</small>`;
+  }
   function projectCard(p, open) {
     const owners = Object.keys(p.owners);
     const contractors = Object.keys(p.contractors);
     const place = Object.entries(p.places).sort((a, b) => b[1] - a[1])[0]?.[0] || "";
-    const amount = amountOf(p.key);
+    const amount = amountText(p);
     const companyButtons = (list) => list.map((c) => `<button type="button" class="tag link" data-company="${esc(c)}">${esc(c)}</button>`).join(" ");
     const contacts = [
       ...contractors.map((c) => contactCard(c, "contratista")),
       ...owners.map((c) => contactCard(c, "dueño")),
     ].join("");
+    const step = firstStep(p);
     return `<details class="proj"${open ? " open" : ""}>
       <summary>
         <span class="ptitle">${esc(p.name)}</span>
         ${amount ? `<span class="pamount">${esc(amount)}</span>` : ""}
-        <span class="pmeta">${sectorMarks(p.sectors)}${p.rigi ? `<span class="rigi">RIGI</span>` : ""}${p.fresh ? `<span class="new">Nuevo</span>` : ""}</span>
-        <span class="pmeta">${esc(place)}. ${plural(p.items.length, "noticia", "noticias")}, la última del ${fmtDate(p.last)}</span>
+        <span class="pmeta">${stageMark(p)}${p.fresh ? `<span class="new">Nuevo</span>` : ""}${sectorMarks(p.sectors)}</span>
+        <span class="pmeta">${esc(place)}. ${countNews(p.items)}, la última del ${fmtDate(p.last)}</span>
       </summary>
       <div class="pbody">
+        <div class="paso"><h3>Por dónde empezar</h3><p>${esc(step.text)}</p>
+          ${step.name ? `<p class="canales">${bestContact(step.name)}${linkedinSearch(step.name)}</p>` : ""}</div>
+        <ul class="checks">${p.checks.filter((c) => c.ok || c.no).map((c) => `<li class="${c.ok ? "si" : "no"}"><b>${c.ok ? "Sí" : "No"}</b>${esc(c.ok ? c.yes : c.no)}</li>`).join("")}</ul>
         <dl class="cartel">
+          <div><dt>Etapa</dt><dd>${p.etapa ? ETAPAS[p.etapa].label : "Las noticias no la dejan clara"}${p.previa ? ". Una parte anterior ya se terminó" : ""}${stageProof(p)}</dd></div>
           <div><dt>Empresas</dt><dd>${owners.length ? companyButtons(owners) : "Las noticias no las nombran"}</dd></div>
           <div><dt>Contratistas</dt><dd>${contractors.length ? companyButtons(contractors) : "Todavía no aparecen en las noticias"}</dd></div>
-          ${amount ? `<div><dt>Monto</dt><dd>${esc(amount)}, el que más citan las noticias</dd></div>` : ""}
-          ${p.rigi ? `<div><dt>RIGI</dt><dd>${p.items.length === 1 ? "Lo menciona la noticia" : `Lo mencionan ${p.rigi} de ${p.items.length} noticias`}</dd></div>` : ""}
+          ${amount ? `<div><dt>Monto</dt><dd>${esc(amount)}, el que más citan las noticias</dd></div>` : p.varias ? `<div><dt>Monto</dt><dd>Son varios proyectos con montos distintos: mirá cada noticia</dd></div>` : ""}
+          ${p.rigi ? `<div><dt>RIGI</dt><dd>Lo mencionan sus noticias</dd></div>` : ""}
         </dl>
         ${contacts ? `<h3>Contactos</h3>${contacts}` : ""}
         <h3>Noticias</h3>${newsList(p.items)}
@@ -924,22 +1015,30 @@
       <a class="start" href="ingenera.html">Quiero estar más preparado</a>
     </aside>` : "");
 
-  function projectList(items, byMentions = false) {
+  function projectList(items, main = false) {
     if (!items.length) return `<p class="note">No hay noticias con estos filtros. Probá con un período más largo.</p>`;
     const all = buildProjects(items);
     const projects = all.filter((p) => !p.general);
-    if (byMentions) projects.sort((a, b) => b.items.length - a.items.length);
     // Notas que no nombran ni proyecto ni empresa: van aparte, para no mostrarlas como una obra
-    const loose = all.filter((p) => p.general).flatMap((p) => p.items).sort((a, b) => (a.date < b.date ? 1 : -1));
-    const MAX = 60;
-    return (projects.length
-      ? `<p class="note small">${plural(projects.length, "obra o empresa", "obras y empresas")} con noticias${projects.length > MAX ? ` (se ven las primeras ${MAX})` : ""}. El monto es el que más citan las noticias.</p>`
-        + projects.slice(0, MAX).map((p, i, shown) => projectCard(p, projects.length === 1)
-          + (byMentions && i === Math.min(1, shown.length - 1) ? adHTML() : "")).join("")
-      : "")
-      + (loose.length ? `<details class="proj loose"${projects.length ? "" : " open"}><summary><span class="ptitle">Otras noticias del sector</span>
-        <span class="pmeta">${plural(loose.length, "noticia que no nombra", "noticias que no nombran")} una empresa conocida</span></summary>
-        <div class="pbody">${newsList(loose.slice(0, MAX))}</div></details>` : "");
+    const loose = all.filter((p) => p.general).flatMap((p) => p.items);
+    const fold = (title, sub, html, open = false) => `<details class="proj loose"${open ? " open" : ""}><summary><span class="ptitle">${title}</span>
+        <span class="pmeta">${sub}</span></summary><div class="pbody">${html}</div></details>`;
+    const cards = (list) => list.map((p) => projectCard(p, projects.length === 1)).join("");
+    const others = loose.length ? fold("Otras noticias del sector",
+      `${plural(facts(loose), "noticia que no nombra", "noticias que no nombran")} una empresa conocida`, newsList(loose), !projects.length) : "";
+    if (!main) return cards(projects) + others;
+
+    const open = projects.filter(isOpen);
+    const now = open.filter((p) => p.score === 3), later = open.filter((p) => p.score < 3);
+    const done = projects.filter((p) => p.etapa && !isOpen(p)), unknown = projects.filter((p) => !p.etapa);
+    const block = (title, sub, list, ad) => (list.length ? `<h3 class="bloque">${title} <span>${fmtNum(list.length)}</span></h3><p class="note small">${sub}</p>`
+      + list.map((p, i) => projectCard(p, projects.length === 1) + (ad && i === Math.min(1, list.length - 1) ? adHTML() : "")).join("") : "");
+    return block("Empezá por estas", "Están en una etapa en la que te pueden contratar, tuvieron noticias en el último mes y hay un contacto publicado.", now, true)
+      + block(now.length ? "Seguilas de cerca" : "Obras abiertas", now.length ? "Les falta alguna de esas tres cosas. Abrí la obra para ver cuál." : "A todas les falta algo: la etapa justa, noticias del último mes o un contacto. Abrí la obra para ver qué.", later, !now.length)
+      + (!open.length && projects.length ? `<p class="note">No hay obras abiertas con estos filtros. Probá con un período más largo.</p>` : "")
+      + (unknown.length ? fold("Etapa sin confirmar", `${plural(unknown.length, "obra", "obras")}. Las noticias no dicen en qué etapa están`, cards(unknown)) : "")
+      + (done.length ? fold("Ya terminadas", `${plural(done.length, "obra", "obras")}. Pueden servir para ofrecer mantenimiento`, cards(done)) : "")
+      + others;
   }
 
   function newsFeed() {
@@ -968,7 +1067,7 @@
       const g = state.groups[v.level].find((x) => x.key === v.key);
       head.innerHTML = `<button type="button" class="back" id="back">Volver al ranking</button>
         <h2>${esc(g ? g.label : "Sin noticias")}</h2>
-        <p>${g ? `${esc(g.where ? g.where + ". " : "")}${plural(g.items.length, "noticia", "noticias")}, ${periodText()}` : "No quedan noticias con estos filtros."}</p>
+        <p>${g ? `${esc(g.where ? g.where + ". " : "")}${plural(g.n, "noticia", "noticias")}, ${periodText()}` : "No quedan noticias con estos filtros."}</p>
         ${g ? splitBar(g.sectors) : ""}`;
       body.innerHTML = g ? projectList(g.items) : "";
     } else if (v.type === "company") {
@@ -977,7 +1076,7 @@
       items.forEach((it) => it.sectors.forEach((s) => { sectors[s] = (sectors[s] || 0) + 1; }));
       head.innerHTML = `<button type="button" class="back" id="back">Volver al ranking</button>
         <h2>${esc(v.name)}</h2>
-        <p>${contractorRole(v.name) ? "Contratista: ejecuta obras. " : ""}${plural(items.length, "noticia", "noticias")}, ${periodText()}. El mapa muestra solo sus proyectos.</p>
+        <p>${contractorRole(v.name) ? "Contratista: ejecuta obras. " : ""}${countNews(items)}, ${periodText()}. El mapa muestra solo sus proyectos.</p>
         ${splitBar(sectors)}`;
       body.innerHTML = contactCard(v.name, contractorRole(v.name) ? "contratista" : "dueño", true) + projectList(items);
     } else {
@@ -989,7 +1088,7 @@
           <button type="button" id="ask-again">Cambiar</button><button type="button" id="ask-clear">Ver todas las obras</button>
         </div>` : `<div class="match empty"><button type="button" id="ask-again">Buscar oportunidades para mi empresa</button></div>`)
         + `<h2>${{ proyectos: state.rubro ? "Tus oportunidades" : "Obras en el radar", novedades: "Novedades", zonas: "Dónde hay más obras", empresas: "Empresas más nombradas" }[v.tab]}</h2>
-        <p>${v.tab === "novedades" ? "Con noticias de las últimas 48 horas." : esc(periodText().replace(/^./, (c) => c.toUpperCase())) + { proyectos: ", las más nombradas primero.", zonas: ". Tocá una zona para ver sus obras.", empresas: ". Tocá una para ver sus obras y contactos." }[v.tab]}</p>
+        <p>${v.tab === "novedades" ? "Con noticias de las últimas 48 horas." : esc(periodText().replace(/^./, (c) => c.toUpperCase())) + { proyectos: ". El orden no depende de cuánta prensa tuvo cada obra.", zonas: ". Tocá una zona para ver sus obras.", empresas: ". Tocá una para ver sus obras y contactos." }[v.tab]}</p>
         <div class="tabs" role="group" aria-label="Qué ver en la lista">
           <button type="button" data-tab="proyectos" aria-pressed="${v.tab === "proyectos"}">Obras</button>
           <button type="button" data-tab="novedades" aria-pressed="${v.tab === "novedades"}">Novedades</button>
@@ -1017,7 +1116,7 @@
       const cos = topCompanies(g, 3);
       const sub = [g.where, cos.join(", ")].filter(Boolean).join(". ");
       return `<li><button type="button" data-zone="${esc(g.key)}">
-        <span class="name">${esc(g.label)}</span><span class="n">${fmtNum(g.items.length)}</span>
+        <span class="name">${esc(g.label)}</span><span class="n">${fmtNum(g.n)}</span>
         <span class="sub">${esc(sub || " ")}</span>${splitBar(g.sectors)}</button></li>`;
     }).join("")}</ol>`;
   }
@@ -1029,16 +1128,16 @@
       if (state.period && daysAgo(it.date) > state.period) continue;
       if (!fits(it)) continue;
       for (const c of [...it.companies, ...contractorsOf(it)]) {
-        if (!agg.has(c)) agg.set(c, { name: c, n: 0, sectors: {}, places: {}, rigi: 0 });
+        if (!agg.has(c)) agg.set(c, { name: c, ids: new Set(), sectors: {}, places: {}, rigi: 0 });
         const g = agg.get(c);
-        g.n += 1;
+        g.ids.add(it.hecho || it.id);
         if (it.signals.includes("rigi")) g.rigi += 1;
         it.sectors.forEach((s) => { g.sectors[s] = (g.sectors[s] || 0) + 1; });
         const p = it.admin1 || COUNTRIES[it.country];
         g.places[p] = (g.places[p] || 0) + 1;
       }
     }
-    const rows = [...agg.values()].sort((a, b) => b.n - a.n).slice(0, 50);
+    const rows = [...agg.values()].map((g) => ({ ...g, n: g.ids.size })).sort((a, b) => b.n - a.n).slice(0, 50);
     if (!rows.length) return `<p class="note">No se identificaron empresas para estos filtros.</p>`;
     return `<ol class="rank">${rows.map((g) => {
       const places = Object.entries(g.places).sort((a, b) => b[1] - a[1]).slice(0, 3).map((e) => e[0]).join(", ");
@@ -1119,14 +1218,16 @@
   }
 
   async function loadData() {
-    const [news, places, paises, provincias, contacts] = await Promise.allSettled([
+    const [news, places, paises, provincias, contacts, obras] = await Promise.allSettled([
       getJSON("data/news.json"),
       getJSON("data/lugares.json"),
       getJSON("data/paises.geojson"),
       getJSON("data/provincias.geojson"),
       getJSON("data/contactos.json"),
+      getJSON("data/obras.json"),
     ]);
     if (contacts.status === "fulfilled") state.contacts = contacts.value;
+    if (obras.status === "fulfilled") state.obras = obras.value;
     if (news.status === "fulfilled") {
       state.items = news.value.items || [];
       state.updated = news.value.updated;

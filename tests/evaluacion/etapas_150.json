@@ -1,0 +1,752 @@
+[
+ {
+  "id": "3986c8f0314e",
+  "titulo": "Cambios en el mercado de gas natural: la expansión de Vaca Muerta presiona sobre los costos de extracción en cuencas maduras",
+  "etapa": null
+ },
+ {
+  "id": "7690622bdb6b",
+  "titulo": "Avanza en el RIGI el proyecto Argentina LNG por USD 50.750 millones para exportar gas de Vaca Muerta",
+  "etapa": "anunciada"
+ },
+ {
+  "id": "dae4bd991764",
+  "titulo": "ACERA abre una nueva etapa con un llamado a electrificar Chile: “Nuestra independencia energética se llama electricidad”",
+  "etapa": null
+ },
+ {
+  "id": "dcfabd8af563",
+  "titulo": "Aprueban en el RIGI la construcción de un oleoducto para Vaca Muerta por US$382 millones",
+  "etapa": "aprobada"
+ },
+ {
+  "id": "0332ff91db33",
+  "titulo": "Brasil bate recorde na mineração com 454 mil ton de cobre mas importa US$ 2,47 bi em cátodos enquanto sua única usina de refino permanece paralisada",
+  "etapa": null
+ },
+ {
+  "id": "5e7f2cb8d674",
+  "titulo": "Los Azules sostuvo más de 150 reuniones en las rondas del RIGI",
+  "etapa": null
+ },
+ {
+  "id": "33fde872fd79",
+  "titulo": "Profertil presentó un RIGI de US$ 1.800 millones para exportar fertilizantes con gas de Vaca Muerta",
+  "etapa": "anunciada"
+ },
+ {
+  "id": "d3152bb85868",
+  "titulo": "Rio Tinto invierte $1.4 mil millones en proyectos de litio en Argentina",
+  "etapa": "anunciada"
+ },
+ {
+  "id": "e35bb5460a33",
+  "titulo": "Vicuña adjudica la construcción de tres nuevos campamentos para el desarrollo del Corredor Norte",
+  "etapa": "contratando"
+ },
+ {
+  "id": "17e192c83468",
+  "titulo": "El RIGI aprobó dos proyectos de TGS por US$3.245 millones: una obra en Tratayén y un ducto hacia Bahía Blanca",
+  "etapa": "aprobada"
+ },
+ {
+  "id": "1117462f6169",
+  "titulo": "O investimento de R$ 1,3 bilhão que vai ampliar a capacidade de geração de energia em usina do Paraná",
+  "etapa": "anunciada"
+ },
+ {
+  "id": "6e5783752cca",
+  "titulo": "Argentina LNG entró al RIGI: Ganancias al 25 % y sin retenciones",
+  "etapa": "aprobada"
+ },
+ {
+  "id": "da9cea92529b",
+  "titulo": "Mindlin amplía sus negocios en Vaca Muerta y participa en proyectos de inversión por US$40.300 millones",
+  "etapa": null
+ },
+ {
+  "id": "6c2956235bf2",
+  "titulo": "First Quantum Minerals solicitó ingresar al RIGI con una inversión de u$s5.600 millones para un proyecto de cobre en Salta",
+  "etapa": "anunciada"
+ },
+ {
+  "id": "4af37a147213",
+  "titulo": "Mina fechada desde 2018 será reaberta em 2027 e entra em plano de R$ 70 bilhões para produzir mais de 200 mil toneladas de cobre por ano na Argentina",
+  "etapa": "anunciada"
+ },
+ {
+  "id": "d9b2979eec90",
+  "titulo": "Salta: First Quantum presentó la solicitud para incorporar Taca Taca al RIGI con una inversión de US$5.600 millones",
+  "etapa": "anunciada"
+ },
+ {
+  "id": "2222c7d7d081",
+  "titulo": "El RIGI habilitó la mayor inversión energética del país y cambia el horizonte de Vaca Muerta",
+  "etapa": "aprobada"
+ },
+ {
+  "id": "9157e5c545ac",
+  "titulo": "Buscan 210 trabajadores para expansión minera en Antofagasta: dos cargos ofrecen hasta $2,7 millones",
+  "etapa": null
+ },
+ {
+  "id": "4d9e1138acf6",
+  "titulo": "Vista consigue la aprobación del RIGI para invertir US$ 5.800 millones en Vaca Muerta",
+  "etapa": "aprobada"
+ },
+ {
+  "id": "ab6a3e79a885",
+  "titulo": "RIGI: aprueban el multimillonario proyecto petrolero de Pluspetrol y GyP en Vaca Muerta por u$s12.000 millones",
+  "etapa": "aprobada"
+ },
+ {
+  "id": "60b1b933b502",
+  "titulo": "Rio Tinto inaugura proyectos de litio por USD 1.400 millones y amplía su apuesta por la Argentina",
+  "etapa": "terminada"
+ },
+ {
+  "id": "ec48d2c58dba",
+  "titulo": "El proyecto de ampliación del gasoducto Perito Moreno entró al RIGI: de cuánto será la inversión y qué implicará la obra",
+  "etapa": "aprobada"
+ },
+ {
+  "id": "1984117ec9b1",
+  "titulo": "Minería en expansión: Vicuña evaluará trabajadores riojanos y proyecta hasta 12.000 empleos para 2030",
+  "etapa": null
+ },
+ {
+  "id": "a60f4e6a0f5a",
+  "titulo": "Cobre define expansión modular en Sierra Atacama con ruta hacia 50.000 toneladas anuales",
+  "etapa": "anunciada"
+ },
+ {
+  "id": "8196d3b151fc",
+  "titulo": "YPF presentó otro RIGI por US$11.688 millones para desarrollar junto a Chevron el norte de Vaca Muerta",
+  "etapa": "anunciada"
+ },
+ {
+  "id": "01d8aacc2094",
+  "titulo": "Minera Carola proyecta expansión por US$340 millones en Atacama",
+  "etapa": "anunciada"
+ },
+ {
+  "id": "f3cba696ef4f",
+  "titulo": "Fredonia Mining avanza con una mina de oro en Santa Cruz y analiza entrar al RIGI",
+  "etapa": "anunciada"
+ },
+ {
+  "id": "c54e23f4881b",
+  "titulo": "YPF presentó el RIGI para invertir US$ 8.729 millones en Bajo del Toro, en Vaca Muerta",
+  "etapa": "anunciada"
+ },
+ {
+  "id": "515e7b22ca0d",
+  "titulo": "Economía aprobó el RIGI en proyectos de TGS para procesar, transportar y comercializar líquidos del gas de Vaca Muerta",
+  "etapa": "aprobada"
+ },
+ {
+  "id": "2b35c3dd1be9",
+  "titulo": "Petróleo acima de US$ 100 pressiona economia e amplia desafios para o Brasil",
+  "etapa": null
+ },
+ {
+  "id": "b346796442fa",
+  "titulo": "Horacio Marín agradeció a Milei por el megaproyecto Argentina LNG: \"Sin RIGI no hay LNG\"",
+  "etapa": null
+ },
+ {
+  "id": "5e3b3e6cf0e2",
+  "titulo": "Aprueban beneficios del RIGI para el Argentina LNG",
+  "etapa": "aprobada"
+ },
+ {
+  "id": "e431cbf5f04f",
+  "titulo": "Vaca Muerta: presentaron la solicitud de adhesión al RIGI para el proyecto Narambuena, con una inversión de US$11.688 millones",
+  "etapa": "anunciada"
+ },
+ {
+  "id": "a58a898047e6",
+  "titulo": "Shell prepara su mayor inversión en la Argentina con un proyecto de USD 23.000 millones bajo el RIGI de Milei",
+  "etapa": "anunciada"
+ },
+ {
+  "id": "e00d96f0f734",
+  "titulo": "Argentina incorpora dos megaproyectos de gas natural al Régimen de Incentivo para Grandes Inversiones",
+  "etapa": "aprobada"
+ },
+ {
+  "id": "ebdbcb5676c4",
+  "titulo": "Junto a Cornejo, Marín anunció que YPF aplicaría a un RIGI el próximo año para explotar Vaca Muerta Mendoza",
+  "etapa": "anunciada"
+ },
+ {
+  "id": "272289b57fbb",
+  "titulo": "Terras raras: mineradora prevê investir R$ 4,17 bilhões na construção de nova planta em Goiás",
+  "etapa": "anunciada"
+ },
+ {
+  "id": "7f164a3862a4",
+  "titulo": "Minas Gerais terá nova usina capaz de transformar 500 mil toneladas de milho e sorgo em 225 milhões de litros de etanol por ano",
+  "etapa": "anunciada"
+ },
+ {
+  "id": "3109441d1b2b",
+  "titulo": "Grupo brasileiro prepara usina de e-metanol de até US$417 milhões no Maranhão",
+  "etapa": "anunciada"
+ },
+ {
+  "id": "ddb422765e5e",
+  "titulo": "El nuevo sector estrella de Vaca Muerta: YPF presentó un proyecto multimillonario al RIGI",
+  "etapa": "anunciada"
+ },
+ {
+  "id": "4340753e48ff",
+  "titulo": "RIGI: provincia argentina de Mendoza informa sobre proyecto de US$4.500 millones en Vaca Muerta",
+  "etapa": "anunciada"
+ },
+ {
+  "id": "175b0bae1a5d",
+  "titulo": "Vaca Muerta: Profertil presentó un megaproyecto de US$ 1.800 millones al RIGI",
+  "etapa": "anunciada"
+ },
+ {
+  "id": "4fd2dedada56",
+  "titulo": "Multinacional norueguesa investe R$ 439 milhões em nova usina solar no Brasil",
+  "etapa": "anunciada"
+ },
+ {
+  "id": "16e767de6b5d",
+  "titulo": "Parque eólico de Olavarría: aprueban un proyecto de US$230 millones bajo el RIGI",
+  "etapa": "aprobada"
+ },
+ {
+  "id": "8e8389309572",
+  "titulo": "La calidad del gas y los costos de transporte, dos obstáculos para ampliar las exportaciones de Vaca Muerta a Brasil",
+  "etapa": null
+ },
+ {
+  "id": "5edb2bfc4d7f",
+  "titulo": "Milei llega a Catamarca para inaugurar plantas de litio y reunirse con la militancia libertaria",
+  "etapa": "terminada"
+ },
+ {
+  "id": "663666db1720",
+  "titulo": "Usina Coruripe conclui projeto que amplia sinal 4G no Triângulo Mineiro",
+  "etapa": null
+ },
+ {
+  "id": "fbc9ce34b227",
+  "titulo": "Usina de biodiesel de R$ 280 milhões em Santa Catarina chega a 92% das obras e inicia testes dos equipamentos industriais",
+  "etapa": "construccion"
+ },
+ {
+  "id": "43903371c89e",
+  "titulo": "Caputo anunció dos nuevos proyectos del RIGI: \"Clave para el desarrollo de Vaca Muerta\"",
+  "etapa": "aprobada"
+ },
+ {
+  "id": "3caeb165ff00",
+  "titulo": "Javier Milei inauguró las ampliaciones mineras Fénix 1B y Sal de Vida en Catamarca por u$s 1.400 millones y defendió el impacto del RIGI",
+  "etapa": "terminada"
+ },
+ {
+  "id": "c5675eddc440",
+  "titulo": "Salta y Catamarca suman otra planta de litio y acuerdan su expansión",
+  "etapa": null
+ },
+ {
+  "id": "daf8cbdf45a8",
+  "titulo": "Catamarca: inauguran cuatro plantas de litio en octubre",
+  "etapa": "terminada"
+ },
+ {
+  "id": "60adbf8df698",
+  "titulo": "Nuevo RIGI para Vaca Muerta: Tecpetrol invertirá más de US$ 6.400 millones y proyecta crear casi 8.000 empleos",
+  "etapa": "anunciada"
+ },
+ {
+  "id": "0f022f178b85",
+  "titulo": "Entró al RIGI el plan de GeoPark y GyP para perforar 52 pozos en Vaca Muerta",
+  "etapa": "aprobada"
+ },
+ {
+  "id": "fa5f36ce0a9d",
+  "titulo": "Tras el RIGI, GeoPark acelera: destinará más de la mitad de sus inversiones globales a Vaca Muerta en 2027",
+  "etapa": null
+ },
+ {
+  "id": "19871791d866",
+  "titulo": "RIGI: el Gobierno aprobó un proyecto petrolero de Pluspetrol y GyP en Vaca Muerta por U$S 12.240 millones",
+  "etapa": "aprobada"
+ },
+ {
+  "id": "1d9310566a07",
+  "titulo": "Pampa Energía consigue US$ 1.585 millones para construir su planta de urea en Bahía Blanca",
+  "etapa": "aprobada"
+ },
+ {
+  "id": "7ccf3141c216",
+  "titulo": "Aprobaron el ingreso de Argentina LNG al RIGI con inversiones por US$ 50.750 millones: “La mayor inversión de la historia argentina”",
+  "etapa": "aprobada"
+ },
+ {
+  "id": "0a29c1e0dce6",
+  "titulo": "Genneia inaugura el parque solar más grande de San Juan y se fortalece como socio estratégico para la minería",
+  "etapa": "terminada"
+ },
+ {
+  "id": "8394edc66a67",
+  "titulo": "YPF llevará a casi US$70.000 millones sus proyectos RIGI en Vaca Muerta y ya presentó el primero en el hub norte",
+  "etapa": "anunciada"
+ },
+ {
+  "id": "ab353182fc7f",
+  "titulo": "YPF, Shell, Pluspetrol y GyP preparan solicitud al RIGI por US$23.000 millones en Vaca Muerta",
+  "etapa": "anunciada"
+ },
+ {
+  "id": "5c1ecfa180ec",
+  "titulo": "Brasil bate recorde de petróleo em 2026, mas ainda precisa ampliar o refino",
+  "etapa": null
+ },
+ {
+  "id": "16ffbd5a62b1",
+  "titulo": "GeoPark y GyP invertirán US$ 1.068 millones en Vaca Muerta tras la aprobación del RIGI",
+  "etapa": "aprobada"
+ },
+ {
+  "id": "154f045a50e1",
+  "titulo": "YPF pidió con Chevron un nuevo RIGI por u$s11.688 millones para un bloque Vaca Muerta",
+  "etapa": "anunciada"
+ },
+ {
+  "id": "8c133ddce331",
+  "titulo": "Inician la soldadura del gasoducto de Vaca Muerta que demandará una inversión de USD 1.300 millones",
+  "etapa": "construccion"
+ },
+ {
+  "id": "304d22d18838",
+  "titulo": "Empresas japonesas en Vaca Muerta: qué vieron en Neuquén y por qué les interesa el RIGI",
+  "etapa": null
+ },
+ {
+  "id": "a8db2e4c5bf5",
+  "titulo": "Universidad de Atacama inaugura el XI Coloquio Minero",
+  "etapa": null
+ },
+ {
+  "id": "baa1025881ec",
+  "titulo": "Lake Resources solicita acceder al RIGI para desarrollar proyecto de litio Kachi en Argentina",
+  "etapa": "anunciada"
+ },
+ {
+  "id": "2d4ae3c66d7b",
+  "titulo": "El Gobierno aprobó un nuevo RIGI para un proyecto minero de US$ 6.393 millones en Catamarca",
+  "etapa": "aprobada"
+ },
+ {
+  "id": "eb45bb672ba5",
+  "titulo": "Córdoba: inauguran la ampliación del parque solar Las Varas",
+  "etapa": "terminada"
+ },
+ {
+  "id": "be92d326a064",
+  "titulo": "Aprobaron el ingreso de Argentina LNG al RIGI con una inversión de US$51.000 millones",
+  "etapa": "aprobada"
+ },
+ {
+  "id": "6cdbcf308bd2",
+  "titulo": "Vicuña aprobó la construcción de la primera etapa del proyecto: invertirá US$ 8.700 millones",
+  "etapa": "aprobada"
+ },
+ {
+  "id": "6aa0fbfb349c",
+  "titulo": "Argentina | Milei inauguró una nueva planta de litio en Catamarca y destacó el impulso a las inversiones",
+  "etapa": "terminada"
+ },
+ {
+  "id": "e60d7bf4da58",
+  "titulo": "O Governo aprovou a entrada no RIGI do projeto da GeoPark e da GyP em Vaca Muerta",
+  "etapa": "aprobada"
+ },
+ {
+  "id": "94ff10de9ff3",
+  "titulo": "Governo autoriza construção de termelétrica de R$ 178,7 milhões no Rio de Janeiro",
+  "etapa": "aprobada"
+ },
+ {
+  "id": "1a5d82a0128e",
+  "titulo": "Súper RIGI: qué proyectos mineros podrían surgir en Argentina",
+  "etapa": null
+ },
+ {
+  "id": "5927f81fcf61",
+  "titulo": "Vicuña aprobó la construcción de Josemaría con una inversión de US$ 8.700 millones y Orrego destacó el impacto en el empleo",
+  "etapa": "aprobada"
+ },
+ {
+  "id": "5ed595510598",
+  "titulo": "RIGI y las PASO: Javier Milei desembarca en Catamarca para la inauguración de una planta de litio junto al gobernador Raúl Jalil",
+  "etapa": "terminada"
+ },
+ {
+  "id": "f50df2423a4b",
+  "titulo": "Argentina: Rio Tinto inaugura proyectos de litio por US$1.400 millones y consolida su expansión minera",
+  "etapa": "terminada"
+ },
+ {
+  "id": "b9b6f344d579",
+  "titulo": "Javier Milei viaja a Catamarca: inauguración de proyectos mineros y encuentro con la militancia",
+  "etapa": "terminada"
+ },
+ {
+  "id": "8d67d965bf42",
+  "titulo": "Potasio Río Colorado: Mendoza acordó una inversión de US$1.132 millones para reactivar la mina",
+  "etapa": "anunciada"
+ },
+ {
+  "id": "a7b1445d7045",
+  "titulo": "Mendoza ya roza los 800 MW solares tras la puesta en marcha del Parque Solar San Rafael",
+  "etapa": "terminada"
+ },
+ {
+  "id": "ae7c79c6b077",
+  "titulo": "Argentina LNG: el Gobierno nacional aprobó el RIGI por US$ 50.750 millones para el proyecto de YPF, ENI y XRG",
+  "etapa": "aprobada"
+ },
+ {
+  "id": "b94b151cf8be",
+  "titulo": "BHP y Lundin aprobaron la construcción de Josemaría: Vicuña invertirá u$s 8.700 millones y producirá cobre desde 2030",
+  "etapa": "aprobada"
+ },
+ {
+  "id": "e8a5b4d132f9",
+  "titulo": "YPF presentó un megaproyecto de US$ 11.688 millones al RIGI para desarrollar un bloque clave en Vaca Muerta",
+  "etapa": "anunciada"
+ },
+ {
+  "id": "5ec6a118c548",
+  "titulo": "Empresa mineira assina contrato para desenvolver projeto de lítio de US$ 1 bilhão no interior do Ceará, próximo à ferrovia Transnordestina",
+  "etapa": "anunciada"
+ },
+ {
+  "id": "ca431cb33ce5",
+  "titulo": "Chubut avanza en energías renovables: Torres firmó el inicio de obra del Parque Solar de Paso de Indios",
+  "etapa": "construccion"
+ },
+ {
+  "id": "56f183f9a38d",
+  "titulo": "Argentina LNG entra en cuenta regresiva: se define el RIGI para la inversión récord de US$51.000 millones",
+  "etapa": "anunciada"
+ },
+ {
+  "id": "31527c4b2444",
+  "titulo": "GeoPark obtiene el aval del RIGI para avanzar con sus proyectos en Vaca Muerta",
+  "etapa": "aprobada"
+ },
+ {
+  "id": "c43fbbc4df72",
+  "titulo": "Vaca Muerta: aprobaron una inversión de US$ 12.240 millones bajo el RIGI",
+  "etapa": "aprobada"
+ },
+ {
+  "id": "1022e6b7a893",
+  "titulo": "Cauchari-Olaroz aumentó su producción de litio en el tercer trimestre mientras avanza con su expansión en Jujuy",
+  "etapa": "construccion"
+ },
+ {
+  "id": "cfe464c906d9",
+  "titulo": "Jalil encabezó la puesta en marcha de la planta de Galan Lithium en el Salar del Hombre Muerto y anunció obras energéticas y viales para la Puna",
+  "etapa": "terminada"
+ },
+ {
+  "id": "58859ceb3c77",
+  "titulo": "Gigante das baterias investe R$ 200 milhões em fábrica no interior do Brasil para superar 8 GWh de produção por ano",
+  "etapa": "anunciada"
+ },
+ {
+  "id": "853b9bcbfd57",
+  "titulo": "Inversión histórica de US$50.750 millones: el Gobierno oficializó el ingreso de Argentina LNG al RIGI",
+  "etapa": "aprobada"
+ },
+ {
+  "id": "e0c6a3570acc",
+  "titulo": "Hidrelétrica de Santa Catarina vai receber obras de R$ 73 milhões para aumentar sua capacidade de geração em 145%, passando de 3,83 MW para 9,4 MW, com modernização prevista para terminar em maio de 2028",
+  "etapa": "anunciada"
+ },
+ {
+  "id": "581de2c174cf",
+  "titulo": "Antofagasta contará con nueva infraestructura para abastecer de agua reutilizada a la minería",
+  "etapa": "anunciada"
+ },
+ {
+  "id": "462975e5f49d",
+  "titulo": "Mendoza apuesta a ingresar al RIGI con un proyecto de YPF",
+  "etapa": "anunciada"
+ },
+ {
+  "id": "6eeb94aac259",
+  "titulo": "Profertil presentó al RIGI su plan para construir una segunda planta de fertilizantes en Bahía Blanca",
+  "etapa": "anunciada"
+ },
+ {
+  "id": "4b70e831b67c",
+  "titulo": "GeoPark invertirá US$ 1.068 millones en Vaca Muerta y prevé generar 680 empleos tras recibir el aval del RIGI",
+  "etapa": "aprobada"
+ },
+ {
+  "id": "9772af09be2a",
+  "titulo": "YPF y Shell presentarán al RIGI una inversión de US$ 23.000 millones para Vaca Muerta | 14 de diciembre de",
+  "etapa": "anunciada"
+ },
+ {
+  "id": "2c01dca6fd9b",
+  "titulo": "Genneia acelera su expansión en Cuyo: invierte US$ 180 millones en un nuevo parque solar en Mendoza",
+  "etapa": "anunciada"
+ },
+ {
+  "id": "bda4e13cf321",
+  "titulo": "Confirmado: el Comité Evaluador aprobó el ingreso de Argentina LNG al RIGI por u$s 50.750 millones",
+  "etapa": "aprobada"
+ },
+ {
+  "id": "c4f6e56ab87f",
+  "titulo": "Expansão solar no Brasil deve enfrentar desafios ambientais, aponta EPE",
+  "etapa": null
+ },
+ {
+  "id": "c76da1a82a0b",
+  "titulo": "Oldelval obtuvo el RIGI para Duplicar Norte: u$s 382 millones y 220.000 barriles diarios más para Vaca Muerta",
+  "etapa": "aprobada"
+ },
+ {
+  "id": "d5532e24ebfa",
+  "titulo": "Comenzó la construcción de un parque solar en el área industrial de Chajarí | Radio Mega Entre Ríos",
+  "etapa": "construccion"
+ },
+ {
+  "id": "a7859d867043",
+  "titulo": "El Comité del RIGI avaló el proyecto petrolero de GeoPark y GyP en Vaca Muerta",
+  "etapa": "aprobada"
+ },
+ {
+  "id": "5e230168e282",
+  "titulo": "Oficializan ingreso al RIGI de la ampliación del Gasoducto Perito Moreno por u$s550 millones",
+  "etapa": "aprobada"
+ },
+ {
+  "id": "ce4650565599",
+  "titulo": "Javier Milei aterrizó en Salta tras inaugurar una planta de litio en Catamarca",
+  "etapa": "terminada"
+ },
+ {
+  "id": "16e02024e937",
+  "titulo": "Techint planteó los desafíos para desarrollar la minería en la Argentina: infraestructura, agua, talento y proveedores",
+  "etapa": null
+ },
+ {
+  "id": "39726d922afc",
+  "titulo": "El Gobierno aprobó el ingreso al RIGI de un proyecto minero en Catamarca que prevé inversiones por USD 6.394 millones",
+  "etapa": "aprobada"
+ },
+ {
+  "id": "464cf8320aec",
+  "titulo": "Confirmaron una inversión de US$51.000 millones para el proyecto de GNL en Río Negro",
+  "etapa": "aprobada"
+ },
+ {
+  "id": "a645ce4810e1",
+  "titulo": "Glencore adelantó que acelerará el proyecto Pachón en San Juan y prevé presentar el RIGI en 2027",
+  "etapa": "anunciada"
+ },
+ {
+  "id": "d0b7acc7f390",
+  "titulo": "Exclusivo: el Comité Evaluador del RIGI trata el viernes la adhesión de Argentina LNG, condición para que YPF, Eni y XRG firmen el FID",
+  "etapa": "anunciada"
+ },
+ {
+  "id": "44ed9abbdcdc",
+  "titulo": "Los cinco grandes proyectos de cobre de Argentina que pidieron ingresar al RIGI",
+  "etapa": "anunciada"
+ },
+ {
+  "id": "8d0924a37abd",
+  "titulo": "El RIGI suma otro proyecto en Vaca Muerta con un oleoducto de Oldelval por USD 382 millones",
+  "etapa": "aprobada"
+ },
+ {
+  "id": "afa1e5e14e17",
+  "titulo": "Ausenco anuncia cambios en su equipo de Minerales y Metales en Chile",
+  "etapa": null
+ },
+ {
+  "id": "23ba035ca537",
+  "titulo": "Sulgás e Governo do Rio Grande do Sul iniciam construção de gasoduto de 190 km com investimento de R$ 540 milhões",
+  "etapa": "construccion"
+ },
+ {
+  "id": "2c4d3ec89a5b",
+  "titulo": "Gobierno aprueba ingreso al RIGI de proyecto minero en Catamarca con inversión de USD 6.394 millones",
+  "etapa": "aprobada"
+ },
+ {
+  "id": "f7795ef41c6d",
+  "titulo": "Argentina adjudica 112 MW solares al mercado entre privados en una ronda con magra participación",
+  "etapa": "contratando"
+ },
+ {
+  "id": "c93d4d09f1e7",
+  "titulo": "Weretilneck celebró la aprobación del RIGI para Argentina LNG: “Es la mayor inversión de la historia argentina y es rionegrina”",
+  "etapa": "aprobada"
+ },
+ {
+  "id": "ddb4983db39d",
+  "titulo": "Avanza construcción de gasoducto en el Valle de San Luis Río Colorado",
+  "etapa": "construccion"
+ },
+ {
+  "id": "cbedab484c9f",
+  "titulo": "El Gobierno incorporó al RIGI un parque eólico en Olavarría",
+  "etapa": "aprobada"
+ },
+ {
+  "id": "0143118b24f7",
+  "titulo": "Trabalhadores de Mato Grosso podem passar de 1.300 no pico da obra da mina de ouro e cobre de Cabaçal: a Meridian recebeu mais de 20 propostas de financiamento, e algumas chegam a US$ 400 milhões",
+  "etapa": "anunciada"
+ },
+ {
+  "id": "b0941312d2bf",
+  "titulo": "Vista obtuvo la aprobación del RIGI para Bandurria Norte, su proyecto de u$s 5.800 millones en Vaca Muerta",
+  "etapa": "aprobada"
+ },
+ {
+  "id": "dd80c092b2a9",
+  "titulo": "El Gobierno aprobó el ingreso al RIGI de un proyecto de US$12.240 millones en Vaca Muerta",
+  "etapa": "aprobada"
+ },
+ {
+  "id": "4544630f0198",
+  "titulo": "El Gasoducto Sudoeste Lechero tendrá una segunda etapa con conexiones a Colonia Rosa y Suardi",
+  "etapa": "anunciada"
+ },
+ {
+  "id": "c91d8d3fba48",
+  "titulo": "Argentina LNG ingresa al RIGI con inversión de US$50.750 millones",
+  "etapa": "aprobada"
+ },
+ {
+  "id": "280a53ce2436",
+  "titulo": "El Gobierno aprobó el ingreso al RIGI del proyecto Argentina LNG por U$S 50.750 millones",
+  "etapa": "aprobada"
+ },
+ {
+  "id": "2e36ff27e6c9",
+  "titulo": "Vicuña, la minería y los proveedores locales: el derrame del RIGI, en disputa",
+  "etapa": null
+ },
+ {
+  "id": "6b5bd472ac65",
+  "titulo": "Vaca Muerta suma pedido de RIGI por US$11.688 millones",
+  "etapa": "anunciada"
+ },
+ {
+  "id": "49221723d9ec",
+  "titulo": "GeoPark invertirá USD 1.068 millones en Vaca Muerta bajo el RIGI",
+  "etapa": "aprobada"
+ },
+ {
+  "id": "1c0f93c807e1",
+  "titulo": "El Gobierno aprobó otro RIGI en Vaca Muerta por USD 1.068 millones",
+  "etapa": "aprobada"
+ },
+ {
+  "id": "04f611378341",
+  "titulo": "Aprobaron el ingreso al RIGI de un proyecto minero en Catamarca: inversión de US$6.394 millones y 8.200 puestos de trabajo",
+  "etapa": "aprobada"
+ },
+ {
+  "id": "5309bb96d672",
+  "titulo": "Minera australiana pide ingresar al RIGI en Catamarca con una inversión de USD 1160 millones",
+  "etapa": "anunciada"
+ },
+ {
+  "id": "75d4f1554545",
+  "titulo": "Vaca Muerta inicia la construcción del gasoducto de US$1.300 millones hacia Río Negro",
+  "etapa": "construccion"
+ },
+ {
+  "id": "3eb1e0ba404f",
+  "titulo": "El Comité Evaluador aprobó el RIGI de Argentina LNG, la mayor inversión de la historia, y YPF presentó Narambuena por USD 11.688 millones",
+  "etapa": "aprobada"
+ },
+ {
+  "id": "d91a9da95a9d",
+  "titulo": "YPF presentó un nuevo proyecto al RIGI para desarrollar el norte de Vaca Muerta",
+  "etapa": "anunciada"
+ },
+ {
+  "id": "047994e2440d",
+  "titulo": "Presidente de Polonia visita minera en Antofagasta y destaca inversión de US$725 millones para su expansión",
+  "etapa": null
+ },
+ {
+  "id": "4338b5081bac",
+  "titulo": "Javier Milei inauguró plantas de litio de Rio Tinto en Catamarca: u$s1.400 millones y 25.000 toneladas",
+  "etapa": "terminada"
+ },
+ {
+  "id": "e69a6ee2698f",
+  "titulo": "¿Quién dijo que el campo no tiene nada que ver con Vaca Muerta? El principal fabricante de fertilizantes del país pidió ingresar al RIGI para aprovechar el gas del megayacimiento",
+  "etapa": "anunciada"
+ },
+ {
+  "id": "4d8dd4ea0dec",
+  "titulo": "Milei destacó a los gobernadores y anticipó una expansión de la minería en Argentina",
+  "etapa": null
+ },
+ {
+  "id": "e944dfca7450",
+  "titulo": "Vicuña adjudicó la construcción de tres campamentos para 1.350 trabajadores en San Juan y generará más de 470 empleos directos",
+  "etapa": "contratando"
+ },
+ {
+  "id": "932aebbcd9ff",
+  "titulo": "Paraguay fija nuevas reglas para renovables antes de lanzar su primera licitación solar de 140 MW",
+  "etapa": "anunciada"
+ },
+ {
+  "id": "b8a11ed8f9d4",
+  "titulo": "El RIGI aprobó Argentina LNG y suma una inversión millonaria",
+  "etapa": "aprobada"
+ },
+ {
+  "id": "0888fc4d3ba9",
+  "titulo": "Pulgar arriba para proyecto petrolero que tendrá una inversión de US$ 12.240 millones en Vaca Muerta",
+  "etapa": "aprobada"
+ },
+ {
+  "id": "f1a6fdd6097b",
+  "titulo": "GeoPark obtuvo la aprobación del RIGI para invertir en dos áreas de Vaca Muerta",
+  "etapa": "aprobada"
+ },
+ {
+  "id": "8a2b14119f16",
+  "titulo": "Diamantes marcaram a expansão da mineração no Brasil",
+  "etapa": null
+ },
+ {
+  "id": "0e1afb718dda",
+  "titulo": "El Gobierno oficializó el ingreso al RIGI del proyecto de GeoPark y GyP en Vaca Muerta",
+  "etapa": "aprobada"
+ },
+ {
+  "id": "1daa3f6f68e1",
+  "titulo": "Vaca Muerta, con otro RIGI: YPF proyecta invertir US$11.688 millones en Narambuena",
+  "etapa": "anunciada"
+ },
+ {
+  "id": "47e14cbff0f3",
+  "titulo": "PCR inaugura la ampliación del mayor parque eólico de Buenos Aires",
+  "etapa": "terminada"
+ }
+]

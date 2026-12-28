@@ -24,7 +24,10 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 import config  # noqa: E402
 from classify import classify, find_parties, is_blocked, normalize  # noqa: E402
+from etapas import find_etapa  # noqa: E402
+from hechos import agrupar  # noqa: E402
 from montos import find_monto  # noqa: E402
+from obras import armar_obras  # noqa: E402
 from proyectos import find_project  # noqa: E402
 from gazetteer import COUNTRY_CENTROIDS, PLACES, resolve_location  # noqa: E402
 
@@ -163,7 +166,7 @@ def process(raw, feed_country, feed_name):
     if not location:
         return None
     date = raw.get("date") or dt.datetime.now(dt.timezone.utc)
-    return {
+    return _sin_ute({
         "id": item_id(title),
         "title": title,
         "url": raw.get("url"),
@@ -178,7 +181,8 @@ def process(raw, feed_country, feed_name):
         "contractors": contractors,
         "project": find_project(title, summary),
         "monto": find_monto(title),
-    }
+        "etapa": find_etapa(title),
+    })
 
 
 # --- Guardado ------------------------------------------------------------------
@@ -192,6 +196,14 @@ def load_existing():
     return []
 
 
+def _sin_ute(it):
+    """UTE es la eléctrica de Uruguay; en los demás países es "unión transitoria de empresas"."""
+    if it["country"] != "UY":
+        it["companies"] = [c for c in it["companies"] if c != "UTE"]
+    it["companies"] = list(dict.fromkeys("Vista Energy" if c == "Vista" else c for c in it["companies"]))
+    return it
+
+
 def refresh(items):
     """Aplica las mejoras de los diccionarios y filtros también a lo ya guardado."""
     out = {}
@@ -201,13 +213,18 @@ def refresh(items):
         it["companies"], it["contractors"] = find_parties(it["title"], it.get("summary", ""))
         it["project"] = find_project(it["title"], it.get("summary", ""))
         it["monto"] = find_monto(it["title"])
-        out[it["id"]] = it
+        it["etapa"] = find_etapa(it["title"])
+        out[it["id"]] = _sin_ute(it)
     return out
 
 
 def save(items, source_report, started):
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     now = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    agrupar(items)
+    obras = armar_obras(items, lambda c: COUNTRY_CENTROIDS[c][0])
+    (DATA_DIR / "obras.json").write_text(json.dumps(obras, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    (DATA_DIR / "calidad.json").write_text(json.dumps(calidad(items, obras, now), ensure_ascii=False, indent=1), encoding="utf-8")
     NEWS_FILE.write_text(
         json.dumps({"updated": now, "count": len(items), "items": items}, ensure_ascii=False, separators=(",", ":")),
         encoding="utf-8",
@@ -222,6 +239,30 @@ def save(items, source_report, started):
         }, ensure_ascii=False, indent=1),
         encoding="utf-8",
     )
+
+
+def calidad(items, obras, now):
+    """Números para que cualquiera pueda juzgar los datos: se muestran en datos.html."""
+    unicos = {x["hecho"]: x for x in items}
+    paises = {}
+    for x in unicos.values():
+        paises[x["country"]] = paises.get(x["country"], 0) + 1
+    etapas = {}
+    for o in obras.values():
+        k = o["etapa"] or "sin_dato"
+        etapas[k] = etapas.get(k, 0) + 1
+    return {
+        "actualizado": now,
+        "notas": len(items),
+        "hechos": len(unicos),
+        "medios": len({x["source"] for x in items}),
+        "con_empresa": sum(bool(x["companies"] or x["contractors"]) for x in unicos.values()),
+        "con_contratista": sum(bool(x["contractors"]) for x in unicos.values()),
+        "obras": len(obras),
+        "etapas": etapas,
+        "un_solo_medio": sum(bool(o["etapa"]) and o["medios"] == 1 for o in obras.values()),
+        "paises": paises,
+    }
 
 
 def places_index():

@@ -1,0 +1,26 @@
+{
+ "actualizado": "2026-12-28T20:08:30Z",
+ "notas": 1402,
+ "hechos": 860,
+ "medios": 425,
+ "con_empresa": 295,
+ "con_contratista": 8,
+ "obras": 96,
+ "etapas": {
+  "aprobada": 11,
+  "anunciada": 31,
+  "construccion": 12,
+  "contratando": 3,
+  "sin_dato": 28,
+  "terminada": 11
+ },
+ "un_solo_medio": 37,
+ "paises": {
+  "AR": 584,
+  "CL": 65,
+  "BR": 195,
+  "PY": 2,
+  "UY": 9,
+  "BO": 5
+ }
+}

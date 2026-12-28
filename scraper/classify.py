@@ -325,6 +325,10 @@ _GENERIC_STOP = {
 }
 
 
+_EXECUTES_RX = re.compile(r"constru\w+|adjudic\w+|contrat[oa]\w*|montaje|montara|obras?\b|ejecut\w+|trabajos|ute\b|consorcio|perfora\w*|a cargo de|instal\w+")
+_LEFT_OUT_RX = re.compile(r"quedo a?fuera|perdio|volvio a perder|se quedo sin|gano la provision|desafios|cambios en su equipo|quien gano")
+
+
 def _dedupe(names):
     seen, out = set(), []
     for c in names:
@@ -337,7 +341,10 @@ def _dedupe(names):
 def find_contractors(title, summary=""):
     """Segundo anillo: contratistas conocidos + nombres después de 'adjudicó a', 'a cargo de'..."""
     text = strip_accents(f"{title} . {summary}")
-    found = [c for c, rx in _CONTRACTOR_RX if rx.search(text)]
+    # Nombrar a una constructora no alcanza: la nota tiene que hablar de que ejecuta algo
+    norm = text.lower()
+    executes = _EXECUTES_RX.search(norm) and not _LEFT_OUT_RX.search(norm)
+    found = [c for c, rx in _CONTRACTOR_RX if rx.search(text)] if executes else []
     owners = {c for c, rx in _COMPANY_RX if rx.search(text)}
     for m in _CONTRACTOR_PHRASES.finditer(text):
         name = re.sub(r"\s+(de|del|y|e|do|da)$", "", m.group(1).strip(" .")).strip()
