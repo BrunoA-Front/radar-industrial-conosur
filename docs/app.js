@@ -75,7 +75,7 @@
     rubro: null,      // respuesta a la pregunta inicial (clave de RUBROS)
     rubroText: "",    // solo para "Otro"
     country: "",
-    level: "country",
+    level: isMobile() ? "prov" : "country",
     view: { type: "ranking", tab: "proyectos" },   // o { type: "zone", level, key } / { type: "company", name }
     contacts: {},
     groups: { country: [], prov: [], city: [] },
@@ -343,6 +343,7 @@
   }
 
   function resetView() {
+    showPane("list");
     state.company = null;
     state.query = "";
     $("q").value = "";
@@ -427,7 +428,7 @@
   let revealed = false;
   function flyHome() {
     map.resize();
-    map.flyTo({ center: isMobile() ? [-61, -27] : [-60, -30], zoom: isMobile() ? 1.75 : 2.95, pitch: 52, bearing: -12, duration: reducedMotion ? 0 : 3200, essential: true });
+    map.flyTo({ center: isMobile() ? [-61, -27] : [-60, -30], zoom: isMobile() ? 2.15 : 2.95, pitch: tilt(), bearing: -12, duration: reducedMotion ? 0 : 3200, essential: true });
   }
   function reveal() {
     if (revealed) return;
@@ -448,6 +449,30 @@
   // ---------------------------------------------------------------------------
 
   let map = null;
+  let makeMap = () => {};
+  const tilt = () => (isMobile() ? 34 : 52);  // en pantallas altas, más inclinación corta el fondo del mapa
+
+  // Celular: lista o mapa, uno por vez y a pantalla completa
+  function showPane(pane) {
+    const isMap = pane === "map";
+    $("app").classList.toggle("show-map", isMap);
+    $("pane-list").setAttribute("aria-pressed", String(!isMap));
+    $("pane-map").setAttribute("aria-pressed", String(isMap));
+    $("spot").hidden = true;
+    toggleFilters(false);
+    if (isMap) makeMap();
+  }
+  function toggleFilters(open) {
+    $("top").classList.toggle("open", open);
+    $("filters-open").setAttribute("aria-expanded", String(open));
+  }
+  // Al tocar una columna en el celular: resumen corto y botón para ver sus obras
+  function showSpot(g) {
+    $("spot").innerHTML = `<div><strong>${esc(g.label)}</strong><span>${plural(g.items.length, "noticia", "noticias")}</span></div>
+      <button type="button" class="start" id="spot-go">Ver obras</button>`;
+    $("spot").hidden = false;
+    $("spot-go").addEventListener("click", () => { showPane("list"); focusTitle(); });
+  }
   let hovered = null;
   const countryMarkers = [];
 
@@ -553,6 +578,7 @@
         map.on("mousemove", `dots-${level}`, (e) => onHover(level, e));
         map.on("mouseleave", `dots-${level}`, clearHover);
         map.on("click", `dots-${level}`, (e) => {
+          if (isMobile()) return;  // en el celular lo resuelve onTap
           clearHover();
           const g = state.groups[level][e.features[0].id];
           if (g) openZone(level, g.key, true);
@@ -569,6 +595,7 @@
         countryMarkers.push(new maplibregl.Marker({ element: el, anchor: "top", offset: [0, 14] }).setLngLat([c.lon, c.lat]).addTo(map));
       });
 
+      map.on("click", onTap);
       map.on("zoom", onZoom);
       map.on("movestart", (e) => { if (e.originalEvent === undefined) clearHover(); });
       onZoom();
@@ -587,6 +614,7 @@
   const newPins = [];
   function refreshNewPins() {
     newPins.splice(0).forEach((m) => m.remove());
+    refreshNames();
     if (!map) return;
     for (const g of state.groups[state.level]) {
       if (!g.fresh) continue;
@@ -598,6 +626,36 @@
       el.addEventListener("click", () => openZone(state.level, g.key, true));
       newPins.push(new maplibregl.Marker({ element: el, anchor: "bottom", offset: [0, -10] }).setLngLat([g.lon, g.lat]).addTo(map));
     }
+  }
+
+  // Con el dedo no hace falta acertarle justo: toma la columna más cercana al toque
+  // En el celular no hay cursor para averiguar qué es cada columna: las principales llevan su nombre
+  const names = [];
+  function refreshNames() {
+    names.splice(0).forEach((m) => m.remove());
+    if (!map || !isMobile() || state.level === "country") return;
+    for (const g of state.groups[state.level].filter((x) => !x.label.includes("(sin ")).slice(0, 14)) {
+      const el = document.createElement("div");
+      el.className = "country-label";
+      el.textContent = g.label;
+      names.push(new maplibregl.Marker({ element: el, anchor: "top", offset: [0, 12] }).setLngLat([g.lon, g.lat]).addTo(map));
+    }
+  }
+
+  function onTap(e) {
+    if (!isMobile()) return;
+    const level = state.level, src = `dots-${level}`;
+    let best = null, dist = 46;
+    for (const g of state.groups[level]) {
+      const p = map.project([g.lon, g.lat]);
+      const d = Math.hypot(p.x - e.point.x, p.y - e.point.y);
+      if (d < dist) { best = g; dist = d; }
+    }
+    if (!best) {
+      const f = map.queryRenderedFeatures(e.point, { layers: [src] })[0];
+      if (f) best = state.groups[level][f.id];
+    }
+    if (best) openZone(level, best.key, true); else $("spot").hidden = true;
   }
 
   function onZoom() {
@@ -705,8 +763,8 @@
         const order = LEVELS.map((x) => x.id);
         const deeper = order.indexOf(l.id) > order.indexOf(state.level);
         const top = state.groups[state.level][0];
-        const opts = { zoom: l.zoom, pitch: 52, duration: reducedMotion ? 0 : 1400 };
-        if (l.id === "country") { opts.center = [-60, -30]; if (isMobile()) opts.zoom = 1.75; }
+        const opts = { zoom: l.zoom, pitch: tilt(), duration: reducedMotion ? 0 : 1400 };
+        if (l.id === "country") { opts.center = [-60, -30]; if (isMobile()) opts.zoom = 2.15; }
         else if (deeper && top) opts.center = [top.lon, top.lat];
         map.easeTo(opts);
       });
@@ -935,8 +993,9 @@
     }
     body.querySelectorAll(".proj [data-company]").forEach((b) => b.addEventListener("click", (e) => { e.preventDefault(); openCompany(b.dataset.company); }));
     const back = $("back");
-    if (back) back.addEventListener("click", closeDetail);
+    if (back) back.addEventListener("click", goBack);
     body.scrollTop = 0;
+    $("drawer").scrollTop = 0;
   }
 
   function zoneRanking() {
@@ -983,13 +1042,24 @@
     renderDrawer();
     focusTitle();
     const g = state.groups[level].find((x) => x.key === key);
-    if (fly && g && map) {
-      const next = level === "country" ? 4.9 : level === "prov" ? 6.9 : Math.max(map.getZoom(), 7.2);
-      map.flyTo({ center: [g.lon, g.lat], zoom: next, pitch: 52, duration: reducedMotion ? 0 : 1600, essential: true });
+    rememberDetail();
+    const onMap = isMobile() && $("app").classList.contains("show-map");
+    if (onMap && g) showSpot(g);
+    if (fly && g && map && (onMap || !isMobile())) {
+      const next = level === "country" ? (isMobile() ? 4.4 : 4.9) : level === "prov" ? 6.9 : Math.max(map.getZoom(), 7.2);
+      map.flyTo({ center: [g.lon, g.lat], zoom: next, pitch: tilt(), duration: reducedMotion ? 0 : 1600, essential: true });
     }
   }
 
+  // El botón "atrás" del teléfono cierra la ficha en vez de salir de la página
+  function rememberDetail() {
+    if (!history.state?.detail) history.pushState({ detail: true }, "");
+  }
+  const goBack = () => (history.state?.detail ? history.back() : closeDetail());
+  addEventListener("popstate", () => { if (state.view.type !== "ranking") closeDetail(); });
+
   function openCompany(name) {
+    rememberDetail();
     state.company = name;
     state.view = { type: "company", name, fromTab: state.view.tab || state.view.fromTab };
     update();
@@ -1056,7 +1126,11 @@
     renderLevels();
     renderStatus();
     renderDrawer();
-    initMap(paises.status === "fulfilled" ? paises.value : null, state.hasProvinces ? provincias.value : null);
+    makeMap = () => {
+      if (map) return;
+      initMap(paises.status === "fulfilled" ? paises.value : null, state.hasProvinces ? provincias.value : null);
+    };
+    if (!isMobile() || $("app").classList.contains("show-map")) makeMap();
     drawScopeMap(paises.value);
     placeBlips(state.groups.city);
     if (paises.status !== "fulfilled") {
@@ -1089,11 +1163,16 @@
     if (link) track(link.closest(".contact") ? "clic_contacto" : "clic_fuente");
     else if (e.target.closest(".proj:not([open]) > summary")) track("abre_obra");
   });
+  $("pane-list").addEventListener("click", () => showPane("list"));
+  $("pane-map").addEventListener("click", () => showPane("map"));
+  $("filters-open").addEventListener("click", () => toggleFilters(!$("top").classList.contains("open")));
+  matchMedia("(max-width: 860px)").addEventListener("change", (e) => { if (!e.matches) { makeMap(); map?.resize(); } });
   let typing;
   $("q").addEventListener("input", (e) => {
     clearTimeout(typing);
     typing = setTimeout(() => {
       state.query = e.target.value.trim();
+      if (isMobile()) showPane("list");
       if (state.view.type !== "ranking") { state.company = null; state.view = { type: "ranking", tab: "proyectos" }; }
       update();
     }, 200);
@@ -1101,6 +1180,6 @@
   $("about-open").addEventListener("click", () => $("about").showModal());
   $("about").addEventListener("click", (e) => { if (e.target === $("about") || e.target.closest("[data-close]")) $("about").close(); });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && state.view.type !== "ranking") closeDetail();
+    if (e.key === "Escape" && !$("about").open && state.view.type !== "ranking") goBack();
   });
 })();

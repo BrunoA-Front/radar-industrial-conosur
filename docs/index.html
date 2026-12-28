@@ -19,7 +19,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23FFC20E'/%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%231D1F22' stroke-width='2.5'/%3E%3Cpath d='M16 16 24 8' stroke='%231D1F22' stroke-width='3'/%3E%3C/svg%3E">
   <link rel="preload" href="fonts/saira-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.css">
-  <link rel="stylesheet" href="style.css?v=12">
+  <link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
 
@@ -56,11 +56,12 @@
 
   <!-- Mapa -->
   <main class="app" id="app" aria-hidden="true">
-    <header class="top">
+    <header class="top" id="top">
       <div class="brand">
         <h1>Radar de obras</h1>
         <span id="updated" role="status"></span>
       </div>
+      <button type="button" class="filters-open" id="filters-open" aria-expanded="false">Filtros</button>
       <input type="search" id="q" class="search" placeholder="Buscar empresa, obra o provincia" aria-label="Buscar empresa, obra o provincia" autocomplete="off">
       <div class="chips" id="f-sector" role="group" aria-label="Sector"></div>
       <div class="segmented" id="f-period" role="group" aria-label="Período"></div>
@@ -73,6 +74,7 @@
         <div class="segmented" id="levels"></div>
         <span class="hint" id="level-hint"></span>
       </nav>
+      <div class="spot" id="spot" role="status" hidden></div>
       <p class="legend">Cuanto más alta la columna, más noticias.</p>
       <div class="tip" id="tip" role="tooltip" hidden></div>
       <div class="notice" id="notice" hidden></div>
@@ -82,6 +84,11 @@
       <div class="drawer-head" id="drawer-head"></div>
       <div class="drawer-body" id="drawer-body"></div>
     </aside>
+
+    <nav class="panes" aria-label="Ver lista o mapa">
+      <button type="button" id="pane-list" aria-pressed="true">Lista</button>
+      <button type="button" id="pane-map" aria-pressed="false">Mapa</button>
+    </nav>
 
     <dialog class="about" id="about" aria-labelledby="about-title">
       <h2 id="about-title">Cómo funciona</h2>
@@ -101,6 +108,6 @@
   </main>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.js"></script>
-  <script src="app.js?v=11"></script>
+  <script src="app.js?v=13"></script>
 </body>
 </html>
