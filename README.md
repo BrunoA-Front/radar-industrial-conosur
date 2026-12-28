@@ -8,7 +8,9 @@ No mide extracción ni producción: mide dónde se están anunciando obras. Entr
 
 ## Qué muestra
 
-- Pantalla de inicio con un radar: al tocar **Ver las obras** resume lo que hay cargado y abre el mapa.
+- Pantalla de inicio con un radar: al tocar **Ver las obras** abre el mapa sin filtrar.
+- **Pregunta inicial:** quien entra dice a qué se dedica, qué proyectos le sirven y en qué país, y el radar le muestra solo esas noticias. Las palabras de cada rubro están en `RUBROS`, en `docs/app.js`.
+- **Links directos** a una búsqueda: `?soy=metalurgica&sectores=oilgas,mineria&pais=AR`.
 - **Buscador** por empresa, obra o provincia.
 - **Obras:** lista de las más nombradas, con el monto que más se repite en los titulares (`scraper/montos.py`).
 - Mapa 3D de Latinoamérica en bloque, con tres niveles según el zoom: **países**, **provincias** y **ciudades o polos**.

@@ -18,6 +18,22 @@
     .map((s) => SECTORS[s].emoji).join(" ");
   const statusEmoji = (it) => (it.signals.includes("rigi") ? RIGI_EMOJI : NEWS_EMOJI);
   const SIGNALS = { rigi: "Menciona RIGI", obra: "Obra o planta nueva", expansion: "Expansión", inversion: "Inversión anunciada" };
+  // Pregunta inicial. rx: qué nombra una noticia que le puede servir a ese rubro (sin tildes, español y portugués).
+  const RUBROS = {
+    metalurgica: { label: "Taller metalúrgico", who: "un taller metalúrgico",
+      rx: /planta|fabrica|refiner|refinar|ducto|duto|tanque|compresor|terminal|montaje|usina|eolic|estructura|concentradora|fpso|flng|modul|tuber|canier|perfora|pozo|poco/ },
+    montaje: { label: "Construcción y montaje", who: "una empresa de construcción y montaje",
+      rx: /constru|licita|adjudic|obra|ampli|montaje|planta|usina|instala|inici|piedra fundamental/ },
+    ingenieria: { label: "Ingeniería", who: "una empresa de ingeniería",
+      rx: /rigi|licita|estudio|factibilidad|ingenieria|engenharia|proyecto|projeto|present|aprob|aprov|evalua|fase|etapa|expan|ampli/ },
+    transporte: { label: "Transporte y logística", who: "una empresa de transporte y logística",
+      rx: /constru|obra|logistic|transport|puerto|porto|ruta|camino|export|terminal|montaje|eolic|pozo|mina|ducto|duto/ },
+    servicios: { label: "Servicios y mantenimiento", who: "una empresa de servicios y mantenimiento",
+      rx: /puesta en marcha|inaugur|opera|produc|planta|usina|yacimiento|pozo|poco|refiner|refinar|mina|manten|ampli/ },
+    equipos: { label: "Venta de equipos", who: "un proveedor de equipos",
+      rx: /planta|usina|compresor|bomba|parque|subesta|linea|linha|equip|bateria|turbina|solar|eolic|concentradora|ampli|fabrica|refiner|refinar/ },
+    otro: { label: "Otro", who: "", rx: null },
+  };
   const PERIODS = [
     { days: 7, label: "Semana" },
     { days: 30, label: "Mes" },
@@ -60,6 +76,9 @@
     period: 90,
     company: null,
     query: "",
+    rubro: null,      // respuesta a la pregunta inicial (clave de RUBROS)
+    rubroText: "",    // solo para "Otro"
+    country: "",
     level: "country",
     view: { type: "ranking", tab: "proyectos" },   // o { type: "zone", level, key } / { type: "company", name }
     contacts: {},
@@ -88,8 +107,16 @@
     ...it.companies, ...contractorsOf(it), ...it.sectors.map((s) => SECTORS[s].label)].join(" ")));
   const matchesQuery = (it) => plain(state.query).split(/\s+/).every((w) => haystack(it).includes(w));
 
-  function passes(it) {
+  // Búsqueda, país y rubro: valen para todas las pestañas y para el mapa
+  function fits(it) {
     if (state.query && !matchesQuery(it)) return false;
+    if (state.country && it.country !== state.country) return false;
+    const rx = state.rubro && RUBROS[state.rubro].rx;
+    return !rx || rx.test((it._t ??= plain(`${it.title} ${it.summary || ""}`)));
+  }
+
+  function passes(it) {
+    if (!fits(it)) return false;
     if (!it.sectors.some((s) => state.sectors.has(s))) return false;
     if (state.period && daysAgo(it.date) > state.period) return false;
     if (state.company && !it.companies.includes(state.company) && !contractorsOf(it).includes(state.company)) return false;
@@ -203,31 +230,145 @@
     await wait(220);
   }
 
-  let started = false;
+  // --- Pregunta inicial: qué oportunidades le sirven a quien entra ---------------
+
+  const ask = { rubro: null, sectors: new Set(), country: "" };
+
+  function renderAsk() {
+    const opt = (label, on, onClick) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "opt";
+      b.textContent = label;
+      b.setAttribute("aria-pressed", String(on));
+      b.addEventListener("click", () => { onClick(); $("ask-error").hidden = true; renderAsk(); });
+      return b;
+    };
+    const keepFocus = document.activeElement?.closest?.(".opts");
+    const idx = keepFocus ? [...keepFocus.children].indexOf(document.activeElement) : -1;
+    $("ask-rubro").replaceChildren(...Object.entries(RUBROS).map(([k, r]) =>
+      opt(r.label, ask.rubro === k, () => { ask.rubro = k; })));
+    $("ask-sector").replaceChildren(...Object.entries(SECTORS).map(([k, v]) =>
+      opt(`${v.emoji} ${v.label}`, ask.sectors.has(k), () => { ask.sectors.has(k) ? ask.sectors.delete(k) : ask.sectors.add(k); })));
+    $("ask-pais").replaceChildren(...[["", "Toda la región"], ...Object.entries(COUNTRIES)].map(([k, label]) =>
+      opt(label, ask.country === k, () => { ask.country = k; })));
+    $("ask-otro").hidden = ask.rubro !== "otro";
+    if (idx >= 0) keepFocus.children[idx]?.focus();
+  }
+
+  const joinY = (list) => list.length < 2 ? list.join("") : `${list.slice(0, -1).join(", ")} y ${list[list.length - 1]}`;
+  const who = () => state.rubro === "otro" ? `“${state.rubroText}”` : RUBROS[state.rubro].who;
+  // "un taller metalúrgico que apunta a oil & gas y minería en Argentina"
+  function profileText() {
+    const secs = Object.keys(SECTORS).filter((s) => state.sectors.has(s)).map((s) => SECTORS[s].label.toLowerCase());
+    return `${who()} que apunta a ${joinY(secs)}${state.country ? ` en ${COUNTRIES[state.country]}` : ""}`;
+  }
+  const opportunities = () => buildProjects(state.items.filter(passes)).filter((p) => !p.general);
+
+  function track(name, tags = {}) {
+    if (typeof window.clarity !== "function") return;
+    Object.entries(tags).forEach(([k, v]) => window.clarity("set", k, v));
+    window.clarity("event", name);
+  }
+
+  function submitAsk(e) {
+    e?.preventDefault();
+    const text = $("ask-otro").value.trim();
+    const missing = !ask.rubro ? "Elegí a qué se dedica tu empresa."
+      : ask.rubro === "otro" && !text ? "Contanos qué hace tu empresa."
+      : !ask.sectors.size ? "Elegí al menos un tipo de proyecto." : "";
+    $("ask-error").textContent = missing;
+    $("ask-error").hidden = !missing;
+    if (missing) return;
+    Object.assign(state, { rubro: ask.rubro, rubroText: text, sectors: new Set(ask.sectors), country: ask.country, period: 90 });
+    const params = new URLSearchParams({ sectores: [...ask.sectors].join(",") });
+    if (ask.rubro !== "otro") params.set("soy", ask.rubro);
+    if (ask.country) params.set("pais", ask.country);
+    history.replaceState(null, "", ask.rubro === "otro" ? location.pathname : `?${params}`);
+    track("busco_oportunidades", { rubro: ask.rubro, sectores: [...ask.sectors].sort().join(","), pais: ask.country || "region" });
+    startRadar();
+  }
+
+  function clearProfile() {
+    Object.assign(state, { rubro: null, rubroText: "", country: "", sectors: new Set(Object.keys(SECTORS)), period: 90 });
+    history.replaceState(null, "", location.pathname);
+  }
+
+  function resetView() {
+    state.company = null;
+    state.query = "";
+    $("q").value = "";
+    state.view = { type: "ranking", tab: "proyectos" };
+    update();
+  }
+
+  let run = 0;  // descarta la animación anterior si se sale o se vuelve a buscar
   async function startRadar() {
-    if (started) return;
-    started = true;
-    $("start").hidden = true;
+    const mine = ++run;
+    $("ask").hidden = true;
+    $("log").hidden = false;
+    $("log").innerHTML = "";
     $("scope").classList.add("scanning");
+    $("blips").innerHTML = "";
     const skip = document.createElement("button");
     skip.type = "button";
     skip.className = "skip";
+    skip.id = "skip";
     skip.textContent = "Saltar animación";
     skip.addEventListener("click", reveal);
+    $("skip")?.remove();
     $("log").after(skip);
 
     await ready;
-    const all = state.items;
-    await logLine("Noticias de obras en el último mes", all.filter((i) => daysAgo(i.date) <= 30).length, 450);
-    const provs = new Set(all.filter((i) => i.admin1).map((i) => `${i.country}|${i.admin1}`)).size;
-    await logLine("Provincias y estados con obras", provs, 450);
-    await logLine("Empresas identificadas", new Set(all.flatMap((i) => i.companies)).size, 450);
+    if (mine !== run) return;
+    // si en 3 meses no hay nada, se busca en todo el historial
+    if (state.rubro && !opportunities().length) state.period = 0;
+    resetView();
+    placeBlips(state.groups.city);
+    const items = state.items.filter(passes);
+    await logLine("Noticias revisadas", state.items.length, 500);
+    if (mine !== run) return;
+    await logLine(state.rubro ? "Noticias que te pueden servir" : "Noticias de los últimos 3 meses", items.length, 500);
+    if (mine !== run) return;
+    const n = opportunities().length;
     const fin = document.createElement("li");
     fin.className = "final done";
-    fin.innerHTML = `<span>${all.length ? "Listo. Armando el mapa…" : "Todavía no hay noticias cargadas."}</span>`;
+    fin.innerHTML = state.rubro
+      ? `<p class="result" data-clarity-mask="true">${n ? `El radar detectó <b>${plural(n, "oportunidad", "oportunidades")}</b> para ${esc(profileText())}` : `Por ahora no hay oportunidades para ${esc(profileText())}`}</p>`
+      : `<span>${state.items.length ? "Listo. Armando el mapa…" : "Todavía no hay noticias cargadas."}</span>`;
     $("log").appendChild(fin);
-    await wait(500);
-    reveal();
+    await new Promise((r) => setTimeout(r, state.rubro ? 2600 : 500));
+    if (mine === run) reveal();
+  }
+
+  function reopenAsk() {
+    run++;
+    revealed = false;
+    ask.rubro = state.rubro;
+    ask.country = state.country;
+    ask.sectors = new Set(state.rubro ? state.sectors : []);
+    $("ask").hidden = false;
+    $("log").hidden = true;
+    $("skip")?.remove();
+    $("scope").classList.remove("scanning");
+    renderAsk();
+    $("intro").classList.remove("gone");
+    $("app").setAttribute("aria-hidden", "true");
+    $("app").inert = true;
+    $("intro").scrollTop = 0;
+    $("ask-rubro").querySelector("button").focus();
+  }
+
+  // Link directo: ?soy=metalurgica&sectores=oilgas,mineria&pais=AR
+  function askFromURL() {
+    const q = new URLSearchParams(location.search);
+    const secs = (q.get("sectores") || "").split(",").filter((s) => Object.hasOwn(SECTORS, s));
+    const soy = q.get("soy");
+    if (Object.hasOwn(RUBROS, soy || "") && soy !== "otro") ask.rubro = soy;
+    ask.sectors = new Set(secs);
+    if (Object.hasOwn(COUNTRIES, q.get("pais") || "")) ask.country = q.get("pais");
+    renderAsk();
+    if (ask.rubro && secs.length) submitAsk();
   }
 
   let revealed = false;
@@ -241,7 +382,9 @@
     if (revealed) return;
     revealed = true;
     $("intro").classList.add("gone");
+    run++;
     $("app").setAttribute("aria-hidden", "false");
+    $("app").inert = false;
     if (map && map.loaded()) flyHome();
     if (!state.items.length) {
       showNotice("Todavía no hay noticias", "La recolección automática corre todos los días. Volvé a entrar más tarde.");
@@ -594,6 +737,13 @@
     return [...seen.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || "";
   }
 
+  // Se calcula con todas las notas de la obra, para que no cambie según los filtros
+  let amounts = null;
+  function amountOf(key) {
+    amounts ??= new Map(buildProjects(state.items).map((p) => [p.key, topAmount(p.items)]));
+    return amounts.get(key) || "";
+  }
+
   const contractorRole = (name) =>
     state.items.some((it) => contractorsOf(it).includes(name)) && !state.items.some((it) => it.companies.includes(name));
 
@@ -634,7 +784,7 @@
     const owners = Object.keys(p.owners);
     const contractors = Object.keys(p.contractors);
     const place = Object.entries(p.places).sort((a, b) => b[1] - a[1])[0]?.[0] || "";
-    const amount = topAmount(p.items);
+    const amount = amountOf(p.key);
     const companyButtons = (list) => list.map((c) => `<button type="button" class="tag link" data-company="${esc(c)}">${esc(c)}</button>`).join(" ");
     const contacts = [
       ...contractors.map((c) => contactCard(c, "contratista")),
@@ -675,7 +825,7 @@
   }
 
   function newsFeed() {
-    const base = state.items.filter((it) => (!state.query || matchesQuery(it)) && it.sectors.some((s) => state.sectors.has(s))
+    const base = state.items.filter((it) => fits(it) && it.sectors.some((s) => state.sectors.has(s))
       && (!state.company || it.companies.includes(state.company) || contractorsOf(it).includes(state.company)));
     let items = base.filter(isNew);
     let note = "";
@@ -713,8 +863,14 @@
         ${splitBar(sectors)}`;
       body.innerHTML = contactCard(v.name, contractorRole(v.name) ? "contratista" : "dueño", true) + projectList(items);
     } else {
+      const found = state.rubro ? opportunities().length : 0;
       const lvl = LEVELS.find((l) => l.id === state.level);
-      head.innerHTML = `<h2>${{ proyectos: "Obras en el radar", novedades: "Novedades", zonas: "Dónde hay más obras", empresas: "Empresas más nombradas" }[v.tab]}</h2>
+      head.innerHTML = (state.rubro ? `<div class="match" data-clarity-mask="true">
+          <p>${found ? `El radar detectó <b>${plural(found, "oportunidad", "oportunidades")}</b> para` : "No hay oportunidades con estos filtros para"} ${esc(profileText())}</p>
+          ${state.rubro === "otro" ? `<p class="small">Ese rubro todavía no tiene filtro propio: ves todas las obras de los sectores que elegiste.</p>` : ""}
+          <button type="button" id="ask-again">Cambiar</button><button type="button" id="ask-clear">Ver todas las obras</button>
+        </div>` : `<div class="match empty"><button type="button" id="ask-again">Buscar oportunidades para mi empresa</button></div>`)
+        + `<h2>${{ proyectos: state.rubro ? "Tus oportunidades" : "Obras en el radar", novedades: "Novedades", zonas: "Dónde hay más obras", empresas: "Empresas más nombradas" }[v.tab]}</h2>
         <p>${v.tab === "novedades" ? "Con noticias de las últimas 48 horas." : esc(periodText().replace(/^./, (c) => c.toUpperCase())) + { proyectos: ", las más nombradas primero.", zonas: ". Tocá una zona para ver sus obras.", empresas: ". Tocá una para ver sus obras y contactos." }[v.tab]}</p>
         <div class="tabs" role="tablist">
           <button type="button" role="tab" data-tab="proyectos" aria-selected="${v.tab === "proyectos"}">Obras</button>
@@ -722,6 +878,8 @@
           <button type="button" role="tab" data-tab="zonas" aria-selected="${v.tab === "zonas"}">${esc(lvl.label)}</button>
           <button type="button" role="tab" data-tab="empresas" aria-selected="${v.tab === "empresas"}">Empresas</button>
         </div>`;
+      $("ask-again").addEventListener("click", reopenAsk);
+      $("ask-clear")?.addEventListener("click", () => { clearProfile(); resetView(); });
       head.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => { state.view.tab = b.dataset.tab; renderDrawer(); }));
       body.innerHTML = v.tab === "proyectos" ? projectList(state.items.filter(passes), true) : v.tab === "novedades" ? newsFeed() : v.tab === "zonas" ? zoneRanking() : companyRanking();
       body.querySelectorAll("[data-zone]").forEach((b) => b.addEventListener("click", () => openZone(state.level, b.dataset.zone, true)));
@@ -750,7 +908,7 @@
     for (const it of state.items) {
       if (!it.sectors.some((s) => state.sectors.has(s))) continue;
       if (state.period && daysAgo(it.date) > state.period) continue;
-      if (state.query && !matchesQuery(it)) continue;
+      if (!fits(it)) continue;
       for (const c of [...it.companies, ...contractorsOf(it)]) {
         if (!agg.has(c)) agg.set(c, { name: c, n: 0, sectors: {}, places: {}, rigi: 0 });
         const g = agg.get(c);
@@ -841,7 +999,15 @@
     if (news.status !== "fulfilled") console.error(news.reason);
   }
 
-  $("start").addEventListener("click", startRadar);
+  $("ask").addEventListener("submit", submitAsk);
+  $("all").addEventListener("click", () => { clearProfile(); track("ver_todas"); startRadar(); });
+  $("app").inert = true;
+  askFromURL();
+  $("drawer-body").addEventListener("click", (e) => {
+    const link = e.target.closest("a");
+    if (link) track(link.closest(".contact") ? "clic_contacto" : "clic_fuente");
+    else if (e.target.closest(".proj:not([open]) > summary")) track("abre_obra");
+  });
   let typing;
   $("q").addEventListener("input", (e) => {
     clearTimeout(typing);

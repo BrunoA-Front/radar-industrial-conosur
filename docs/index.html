@@ -20,7 +20,15 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.css">
-  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="stylesheet" href="style.css?v=8">
+  <!-- Microsoft Clarity: el mismo proyecto que la web personal; filtrar por la URL /radar-industrial-conosur/ -->
+  <script>
+    if (location.hostname === "brunoa-front.github.io") (function(c,l,a,r,i,t,y){
+      c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+      t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+      y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "zni5vek9ne");
+  </script>
 </head>
 <body>
 
@@ -36,8 +44,28 @@
       <div class="intro-copy">
         <h1>Radar de obras</h1>
         <p class="lede">Qué obras de minería, energía y oil &amp; gas se están anunciando en el Cono Sur, dónde y qué empresas están detrás. Para quienes les venden ingeniería, montaje, transporte o servicios.</p>
-        <button type="button" class="start" id="start">Ver las obras</button>
-        <ol class="log" id="log" aria-live="polite"></ol>
+        <form class="ask" id="ask">
+          <h2>¿Qué oportunidades te servirían?</h2>
+          <fieldset>
+            <legend>Soy</legend>
+            <div class="opts" id="ask-rubro"></div>
+            <input type="text" id="ask-otro" class="ask-otro" maxlength="40" placeholder="Contanos qué hacés. Ej.: pintura industrial" aria-label="Qué hace tu empresa" autocomplete="off" hidden>
+          </fieldset>
+          <fieldset>
+            <legend>Me sirven proyectos de <small>(podés elegir más de uno)</small></legend>
+            <div class="opts" id="ask-sector"></div>
+          </fieldset>
+          <fieldset>
+            <legend>En</legend>
+            <div class="opts" id="ask-pais"></div>
+          </fieldset>
+          <p class="ask-error" id="ask-error" role="alert" hidden></p>
+          <div class="ask-go">
+            <button type="submit" class="start" id="start">Buscar oportunidades</button>
+            <button type="button" class="skip" id="all">Ver todas las obras</button>
+          </div>
+        </form>
+        <ol class="log" hidden id="log" aria-live="polite"></ol>
       </div>
     </div>
   </section>
@@ -83,8 +111,10 @@
         <li><strong>Qué no es:</strong> un registro oficial. Se clasifica por palabras clave y puede equivocarse. Verificá en la fuente antes de usar un dato.</li>
         <li><strong>Montos:</strong> es la cifra que más se repite en los títulos, no un presupuesto confirmado.</li>
         <li><strong>Contactos:</strong> solo canales generales o de compras que cada empresa publica en su web.</li>
+        <li><strong>Tu búsqueda:</strong> se muestran las noticias que nombran cosas típicas de tu rubro, como plantas, tanques o ductos para un taller metalúrgico. Es una primera selección, no una garantía de que haya un pedido.</li>
+        <li><strong>Privacidad:</strong> usamos Microsoft Clarity para ver cómo se usa la página, por ejemplo clics y opciones elegidas. Lo que escribís no se envía.</li>
       </ul>
-      <p>Lo hizo <a href="https://brunoa-front.github.io/Bruno-Aruza.-Analista-de-marketing-digital/" target="_blank" rel="noopener">Bruno Aruza</a>. <a href="https://github.com/BrunoA-Front/radar-industrial-conosur" target="_blank" rel="noopener">Ver el código en GitHub</a>.</p>
+      <p>Lo hizo <a href="https://brunoa-front.github.io/Bruno-Aruza.-Analista-de-marketing-digital/" target="_blank" rel="noopener">Bruno Aruza</a> (<a href="https://www.linkedin.com/in/bruno-aruza-6010651b6" target="_blank" rel="noopener">LinkedIn</a>). <a href="https://github.com/BrunoA-Front/radar-industrial-conosur" target="_blank" rel="noopener">Ver el código en GitHub</a>.</p>
       <button type="button" class="close" data-close>Cerrar</button>
     </dialog>
     <div class="tip" id="tip" role="tooltip" hidden></div>
@@ -92,6 +122,6 @@
   </main>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.js"></script>
-  <script src="app.js?v=7"></script>
+  <script src="app.js?v=8"></script>
 </body>
 </html>
