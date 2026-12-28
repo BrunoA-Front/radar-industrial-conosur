@@ -330,3 +330,4 @@ html:has(.doc) { overflow: auto; height: auto; }
   .match button, .about-link, .skip, .back { min-height: 32px; }
   .rank button, .proj summary { min-height: 48px; }
 }
+.doc header p { margin: 4px auto 0; }
