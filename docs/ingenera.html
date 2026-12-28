@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Llegá mejor preparado a las obras grandes. Ingenera</title>
+  <meta name="description" content="Horas de ingeniería, documentación, montaje y aislación térmica para empresas que quieren tomar obras más grandes.">
+  <meta name="theme-color" content="#FFC20E">
+  <link rel="stylesheet" href="style.css?v=14">
+  <script defer src="ingenera-config.js?v=1"></script>
+</head>
+<body class="doc ig">
+  <header>
+    <a href="./" id="volver">Volver a mis oportunidades</a>
+    <h1>Llegá mejor preparado a las obras grandes</h1>
+    <p>Ingenera es una empresa de ingeniería industrial de Río Cuarto que suma lo que a tu equipo le falta para tomar un proyecto.</p>
+  </header>
+  <main>
+    <section>
+      <h2>En qué te puede ayudar</h2>
+      <ul>
+        <li><strong>Horas de ingeniería</strong> Profesionales cuando tu equipo no da abasto</li>
+        <li><strong>Planos y documentación</strong> Ingeniería básica y de detalle, relevamiento 3D</li>
+        <li><strong>Fabricación y montaje</strong> Estructuras, calderería y trabajo en obra</li>
+        <li><strong>Aislación térmica</strong> Para cañerías, equipos y plantas</li>
+      </ul>
+    </section>
+    <section>
+      <h2>Contactá con Bruno</h2>
+      <p>Descubran juntos cómo Ingenera puede acompañarte en tus proyectos de 2027.</p>
+      <a class="start" id="wa" href="https://ingenera.com.ar/" target="_blank" rel="noopener">Escribirle a Bruno por WhatsApp</a>
+      <p class="small">Bruno hizo este radar y trabaja con Ingenera.</p>
+    </section>
+  </main>
+  <script>
+    addEventListener("DOMContentLoaded", () => {
+      const wa = document.getElementById("wa");
+      const msg = "Bruno, vengo de la web. Quiero saber sobre Ingenera y cómo puede potenciar a mi empresa de ...";
+      if (window.INGENERA_WHATSAPP) wa.href = `https://wa.me/${window.INGENERA_WHATSAPP}?text=${encodeURIComponent(msg)}`;
+      else wa.textContent = "Ir a la web de Ingenera";
+      // Clarity, solo si ya aceptó los términos en el radar
+      let ok = false;
+      try { ok = localStorage.getItem("radar-terminos") === "2026-12-28-2"; } catch {}
+      if (ok && location.hostname === "brunoa-front.github.io") {
+        window.clarity = function () { (window.clarity.q = window.clarity.q || []).push(arguments); };
+        window.clarity("consentv2", { ad_Storage: "denied", analytics_Storage: "granted" });
+        const s = document.createElement("script");
+        s.async = true;
+        s.src = "https://www.clarity.ms/tag/zni5vek9ne";
+        document.head.appendChild(s);
+      }
+      wa.addEventListener("click", () => window.clarity?.("event", "clic_whatsapp_ingenera"));
+      document.getElementById("volver").addEventListener("click", (e) => {
+        if (document.referrer.startsWith(location.origin) && history.length > 1) { e.preventDefault(); history.back(); }
+      });
+    });
+  </script>
+</body>
+</html>

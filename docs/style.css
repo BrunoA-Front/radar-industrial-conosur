@@ -387,3 +387,31 @@ html:has(.doc) { overflow: auto; height: auto; }
   .spot .start { width: auto; min-height: 48px; padding: 0 20px; }
 }
 button, a, select, summary, label { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+
+/* ===== Aviso y página de Ingenera ========================================== */
+
+.ad { margin: 0 -18px; padding: 16px 18px; background: var(--asfalto); color: #fff; }
+.ad small { font-size: 13px; color: var(--linea); }
+.ad h3 { margin: 3px 0 6px; font: 800 25px/1.08 var(--cartel); text-wrap: balance; }
+.ad p { font-size: 15.5px; line-height: 1.4; }
+a.start { display: block; text-align: center; text-decoration: none; }
+.ad .start { margin-top: 13px; background: var(--vial); color: var(--asfalto); font-size: 20px; }
+.ad .start:hover { background: #FFD04A; }
+.ad :focus-visible { outline-color: #fff; }
+.ad + .proj { border-top: 0; }
+
+.ig header > *, .ig main { max-width: 960px; }
+.ig h1 { font-size: clamp(38px, 5vw, 62px); text-wrap: balance; }
+.ig header p { margin: 8px auto 0; font-size: 18px; }
+.ig main { display: grid; grid-template-columns: 1.15fr 1fr; gap: 8px 56px; padding-top: 34px; }
+.ig h2 { margin: 0 0 4px; }
+.ig ul { list-style: none; padding: 0; }
+.ig li { margin: 0; padding: 10px 0; border-bottom: 1.5px solid var(--linea); }
+.ig li strong { display: block; }
+.ig main .start { margin: 14px 0 10px; }
+.ig .small { font-size: 14.5px; color: var(--gris); }
+@media (max-width: 860px) {
+  .ad { margin: 0 -16px; padding: 16px; }
+  .ig main { grid-template-columns: 1fr; padding-top: 18px; gap: 20px; }
+}
+@media (min-width: 1010px) { .ig main { padding-inline: 0; } }

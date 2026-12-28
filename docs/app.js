@@ -285,7 +285,7 @@
   const opportunities = () => buildProjects(state.items.filter(passes)).filter((p) => !p.general);
 
   // Clarity se carga recién cuando la persona acepta los términos (ver terminos.html)
-  const TERMS = "2026-12-28";  // cambiar la fecha si cambian los términos: se vuelve a pedir la aceptación
+  const TERMS = "2026-12-28-2";  // cambiar la fecha si cambian los términos: se vuelve a pedir la aceptación
   const CLARITY_ID = "zni5vek9ne";  // el mismo proyecto que la web personal: filtrar por /radar-industrial-conosur/
   function hasAccepted() {
     try { return localStorage.getItem("radar-terminos") === TERMS; } catch { return false; }
@@ -625,6 +625,7 @@
       el.title = `${g.label}: ${plural(g.fresh, "noticia nueva", "noticias nuevas")} en 48 h`;
       el.addEventListener("click", () => openZone(state.level, g.key, true));
       newPins.push(new maplibregl.Marker({ element: el, anchor: "bottom", offset: [0, -10] }).setLngLat([g.lon, g.lat]).addTo(map));
+      el.setAttribute("aria-label", `${el.textContent} en ${g.label}`);  // el mapa pone "Map marker" si no
     }
   }
 
@@ -913,6 +914,16 @@
     </details>`;
   }
 
+  // Aviso de Ingenera: una sola vez, entre las oportunidades, y solo para los rubros a los que les sirve.
+  // No aparece mientras falte el número en ingenera-config.js.
+  const AD_RUBROS = ["metalurgica", "montaje", "servicios", "equipos"];
+  const adHTML = () => (AD_RUBROS.includes(state.rubro) && window.INGENERA_WHATSAPP ? `<aside class="ad" aria-label="Publicidad">
+      <small>Publicidad</small>
+      <h3>¿Te pidieron ingeniería o montaje y no te alcanzaron las horas?</h3>
+      <p>Las obras grandes suelen pedir planos, documentación y montaje. Ingenera te suma ese equipo.</p>
+      <a class="start" href="ingenera.html">Quiero estar más preparado</a>
+    </aside>` : "");
+
   function projectList(items, byMentions = false) {
     if (!items.length) return `<p class="note">No hay noticias con estos filtros. Probá con un período más largo.</p>`;
     const all = buildProjects(items);
@@ -923,7 +934,8 @@
     const MAX = 60;
     return (projects.length
       ? `<p class="note small">${plural(projects.length, "obra o empresa", "obras y empresas")} con noticias${projects.length > MAX ? ` (se ven las primeras ${MAX})` : ""}. El monto es el que más citan las noticias.</p>`
-        + projects.slice(0, MAX).map((p) => projectCard(p, projects.length === 1)).join("")
+        + projects.slice(0, MAX).map((p, i, shown) => projectCard(p, projects.length === 1)
+          + (byMentions && i === Math.min(1, shown.length - 1) ? adHTML() : "")).join("")
       : "")
       + (loose.length ? `<details class="proj loose"${projects.length ? "" : " open"}><summary><span class="ptitle">Otras noticias del sector</span>
         <span class="pmeta">${plural(loose.length, "noticia que no nombra", "noticias que no nombran")} una empresa conocida</span></summary>
@@ -1160,7 +1172,8 @@
   askFromURL();
   $("drawer-body").addEventListener("click", (e) => {
     const link = e.target.closest("a");
-    if (link) track(link.closest(".contact") ? "clic_contacto" : "clic_fuente");
+    if (link?.closest(".ad")) track("clic_aviso_ingenera", { aviso_rubro: state.rubro });
+    else if (link) track(link.closest(".contact") ? "clic_contacto" : "clic_fuente");
     else if (e.target.closest(".proj:not([open]) > summary")) track("abre_obra");
   });
   $("pane-list").addEventListener("click", () => showPane("list"));
