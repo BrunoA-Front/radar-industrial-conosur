@@ -6,29 +6,25 @@
   // ---------------------------------------------------------------------------
 
   const SECTORS = {
-    oilgas: { label: "Oil & Gas", color: "#FF7A1A", emoji: "🛢️" },
-    mineria: { label: "Minería", color: "#FFC21A", emoji: "⛏️" },
-    energia: { label: "Energía", color: "#2EE6A6", emoji: "⚡" },
+    oilgas: { label: "Oil & Gas", color: "#1D1F22" },
+    mineria: { label: "Minería", color: "#B0301C" },
+    energia: { label: "Energía", color: "#1257B8" },
   };
-  // Lectura rápida: rubro + si tiene RIGI (💰✅) o es solo noticia (📰)
-  const RIGI_EMOJI = "💰";
-  const NEWS_EMOJI = "📰";
-  const sectorEmojis = (sectors) => Object.keys(SECTORS)
-    .filter((s) => (Array.isArray(sectors) ? sectors.includes(s) : sectors[s]))
-    .map((s) => SECTORS[s].emoji).join(" ");
-  const statusEmoji = (it) => (it.signals.includes("rigi") ? RIGI_EMOJI : NEWS_EMOJI);
+  // Marca de color + nombre de cada sector (el color nunca va solo)
+  const sectorList = (sectors) => Object.keys(SECTORS).filter((s) => (Array.isArray(sectors) ? sectors.includes(s) : sectors[s]));
+  const sectorMarks = (sectors) => sectorList(sectors).map((s) => `<span class="mark" style="--c:${SECTORS[s].color}">${SECTORS[s].label}</span>`).join("");
   const SIGNALS = { rigi: "Menciona RIGI", obra: "Obra o planta nueva", expansion: "Expansión", inversion: "Inversión anunciada" };
   // Pregunta inicial. rx: qué nombra una noticia que le puede servir a ese rubro (sin tildes, español y portugués).
   const RUBROS = {
     metalurgica: { label: "Taller metalúrgico", who: "un taller metalúrgico",
       rx: /planta|fabrica|refiner|refinar|ducto|duto|tanque|compresor|terminal|montaje|usina|eolic|estructura|concentradora|fpso|flng|modul|tuber|canier|perfora|pozo|poco/ },
-    montaje: { label: "Construcción y montaje", who: "una empresa de construcción y montaje",
+    montaje: { label: "Construcción y montaje", who: "una empresa de montaje",
       rx: /constru|licita|adjudic|obra|ampli|montaje|planta|usina|instala|inici|piedra fundamental/ },
     ingenieria: { label: "Ingeniería", who: "una empresa de ingeniería",
       rx: /rigi|licita|estudio|factibilidad|ingenieria|engenharia|proyecto|projeto|present|aprob|aprov|evalua|fase|etapa|expan|ampli/ },
-    transporte: { label: "Transporte y logística", who: "una empresa de transporte y logística",
+    transporte: { label: "Transporte y logística", who: "una empresa de transporte",
       rx: /constru|obra|logistic|transport|puerto|porto|ruta|camino|export|terminal|montaje|eolic|pozo|mina|ducto|duto/ },
-    servicios: { label: "Servicios y mantenimiento", who: "una empresa de servicios y mantenimiento",
+    servicios: { label: "Servicios y mantenimiento", who: "una empresa de servicios",
       rx: /puesta en marcha|inaugur|opera|produc|planta|usina|yacimiento|pozo|poco|refiner|refinar|mina|manten|ampli/ },
     equipos: { label: "Venta de equipos", who: "un proveedor de equipos",
       rx: /planta|usina|compresor|bomba|parque|subesta|linea|linha|equip|bateria|turbina|solar|eolic|concentradora|ampli|fabrica|refiner|refinar/ },
@@ -41,14 +37,14 @@
     { days: 0, label: "Todo" },
   ];
   const COUNTRIES = { AR: "Argentina", CL: "Chile", BO: "Bolivia", PY: "Paraguay", UY: "Uruguay", BR: "Brasil" };
-  const COUNTRY_TONE = { AR: "#1E5AA8", CL: "#174C93", BO: "#2566B6", PY: "#1A54A0", UY: "#2A6EC0", BR: "#1B529C" };
-  const PROV_TONES = ["#1E5AA8", "#2363B3", "#1A519B", "#2A6CBE"];
+  const COUNTRY_TONE = { AR: "#FFC20E", CL: "#F2B200", BO: "#FFCD3A", PY: "#F5B600", UY: "#FFD04A", BR: "#FABB05" };
+  const PROV_TONES = ["#FFC20E", "#FFCF45", "#F2B200", "#FFC82A"];
 
   // Niveles de detalle según el zoom
   const PROV_Z = 4.3;
   const CITY_Z = 6.2;
   const LEVELS = [
-    { id: "country", label: "Países", zoom: 3.1, hint: "Acercá para ver provincias." },
+    { id: "country", label: "Países", zoom: 2.95, hint: "Acercá para ver provincias." },
     { id: "prov", label: "Provincias", zoom: 5.1, hint: "Acercá más para ver ciudades y polos." },
     { id: "city", label: "Ciudades", zoom: 7.0, hint: "Tocá un punto para ver sus obras." },
   ];
@@ -187,19 +183,30 @@
 
   const ready = loadData();
 
+  // lat/lon -> posición dentro del círculo del radar (0 a 100)
+  const project = (lon, lat) => [50 + ((lon + 59) * 0.92 / 74) * 100, 50 - ((lat + 24) / 74) * 100];
+
+  function drawScopeMap(geo) {
+    const ring = (pts) => "M" + pts.map(([lon, lat]) => project(lon, lat).map((n) => n.toFixed(2)).join(" ")).join("L") + "Z";
+    const paths = (geo?.features || []).map((f) => {
+      const polys = f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates;
+      return `<path class="${f.properties.focus ? "focus" : ""}" d="${polys.map((q) => ring(q[0])).join("")}"/>`;
+    }).join("");
+    $("scope-map").innerHTML = `${paths}<g class="rings">${[12, 24, 36, 49.5].map((n) => `<circle cx="50" cy="50" r="${n}"/>`).join("")}
+      <path d="M50 .5V99.5M.5 50H99.5"/></g>`;
+  }
+
   function placeBlips(points) {
-    // proyecta lat/lon de Sudamérica dentro del círculo del radar
     const box = $("blips");
     box.innerHTML = "";
     points.slice(0, 60).forEach((p, i) => {
-      const x = ((p.lon + 82) / 50) * 100;
-      const y = ((14 - p.lat) / 72) * 100;
-      if (Math.hypot(x - 50, y - 50) > 46) return;
+      const [x, y] = project(p.lon, p.lat);
+      if (Math.hypot(x - 50, y - 50) > 49) return;
       const b = document.createElement("span");
       b.className = "blip";
       b.style.left = `${x}%`;
       b.style.top = `${y}%`;
-      b.style.setProperty("--c", SECTORS[topSector(p)]?.color || "#3FE0C5");
+      b.style.setProperty("--c", SECTORS[topSector(p)]?.color || "#1D1F22");
       // aparece cuando el barrido pasa por su ángulo
       const angle = (Math.atan2(x - 50, -(y - 50)) * 180 / Math.PI + 360) % 360;
       b.style.animationDelay = `${(angle / 360) * 2.2 + Math.floor(i / 20) * 2.2}s`;
@@ -234,26 +241,38 @@
 
   const ask = { rubro: null, sectors: new Set(), country: "" };
 
+  const RUBRO_VACIO = "elegí tu rubro";
+  // Cada desplegable mide lo que mide su texto, para que la frase se lea de corrido
+  function fitSelect(el) {
+    const probe = document.createElement("span");
+    probe.className = "probe";
+    probe.textContent = el.options[el.selectedIndex]?.textContent || "";
+    el.after(probe);
+    el.style.width = `calc(${Math.ceil(probe.getBoundingClientRect().width)}px + 0.62em)`;
+    probe.remove();
+  }
   function renderAsk() {
-    const opt = (label, on, onClick) => {
+    const rubro = $("ask-rubro"), pais = $("ask-pais");
+    rubro.innerHTML = `<option value="">${RUBRO_VACIO}</option>` + Object.entries(RUBROS)
+      .map(([k, v]) => `<option value="${k}">${v.who || "otra cosa:"}</option>`).join("");
+    pais.innerHTML = `<option value="">toda la región</option>` + Object.entries(COUNTRIES).map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
+    rubro.value = ask.rubro || "";
+    pais.value = ask.country;
+    $("ask-sector").replaceChildren(...Object.entries(SECTORS).map(([k, v]) => {
       const b = document.createElement("button");
       b.type = "button";
-      b.className = "opt";
-      b.textContent = label;
-      b.setAttribute("aria-pressed", String(on));
-      b.addEventListener("click", () => { onClick(); $("ask-error").hidden = true; renderAsk(); });
+      b.className = "pick";
+      b.textContent = v.label;
+      b.setAttribute("aria-pressed", String(ask.sectors.has(k)));
+      b.addEventListener("click", () => {
+        ask.sectors.has(k) ? ask.sectors.delete(k) : ask.sectors.add(k);
+        b.setAttribute("aria-pressed", String(ask.sectors.has(k)));
+        $("ask-error").hidden = true;
+      });
       return b;
-    };
-    const keepFocus = document.activeElement?.closest?.(".opts");
-    const idx = keepFocus ? [...keepFocus.children].indexOf(document.activeElement) : -1;
-    $("ask-rubro").replaceChildren(...Object.entries(RUBROS).map(([k, r]) =>
-      opt(r.label, ask.rubro === k, () => { ask.rubro = k; })));
-    $("ask-sector").replaceChildren(...Object.entries(SECTORS).map(([k, v]) =>
-      opt(`${v.emoji} ${v.label}`, ask.sectors.has(k), () => { ask.sectors.has(k) ? ask.sectors.delete(k) : ask.sectors.add(k); })));
-    $("ask-pais").replaceChildren(...[["", "Toda la región"], ...Object.entries(COUNTRIES)].map(([k, label]) =>
-      opt(label, ask.country === k, () => { ask.country = k; })));
+    }));
     $("ask-otro").hidden = ask.rubro !== "otro";
-    if (idx >= 0) keepFocus.children[idx]?.focus();
+    [rubro, pais].forEach(fitSelect);
   }
 
   const joinY = (list) => list.length < 2 ? list.join("") : `${list.slice(0, -1).join(", ")} y ${list[list.length - 1]}`;
@@ -308,6 +327,7 @@
     $("ask").hidden = true;
     $("log").hidden = false;
     $("log").innerHTML = "";
+    $("intro").classList.add("searching");
     $("scope").classList.add("scanning");
     $("blips").innerHTML = "";
     const skip = document.createElement("button");
@@ -334,7 +354,7 @@
     const fin = document.createElement("li");
     fin.className = "final done";
     fin.innerHTML = state.rubro
-      ? `<p class="result" data-clarity-mask="true">${n ? `El radar detectó <b>${plural(n, "oportunidad", "oportunidades")}</b> para ${esc(profileText())}` : `Por ahora no hay oportunidades para ${esc(profileText())}`}</p>`
+      ? `<p class="result" data-clarity-mask="true">${n ? `El radar detectó ${plural(n, "oportunidad", "oportunidades")} para ${esc(profileText())}` : `Por ahora no hay oportunidades para ${esc(profileText())}`}</p>`
       : `<span>${state.items.length ? "Listo. Armando el mapa…" : "Todavía no hay noticias cargadas."}</span>`;
     $("log").appendChild(fin);
     await new Promise((r) => setTimeout(r, state.rubro ? 2600 : 500));
@@ -348,6 +368,7 @@
     ask.country = state.country;
     ask.sectors = new Set(state.rubro ? state.sectors : []);
     $("ask").hidden = false;
+    $("intro").classList.remove("searching");
     $("log").hidden = true;
     $("skip")?.remove();
     $("scope").classList.remove("scanning");
@@ -356,7 +377,7 @@
     $("app").setAttribute("aria-hidden", "true");
     $("app").inert = true;
     $("intro").scrollTop = 0;
-    $("ask-rubro").querySelector("button").focus();
+    $("ask-rubro").focus();
   }
 
   // Link directo: ?soy=metalurgica&sectores=oilgas,mineria&pais=AR
@@ -374,9 +395,7 @@
   let revealed = false;
   function flyHome() {
     map.resize();
-    // en el celular, el panel y los filtros tapan parte del mapa: se centra en lo que queda libre
-    if (isMobile()) map.setPadding({ top: 185, bottom: Math.round(innerHeight * 0.46) + 40, left: 0, right: 0 });
-    map.flyTo({ center: isMobile() ? [-60, -24] : [-60, -27], zoom: isMobile() ? 1.9 : 3.1, pitch: 52, bearing: -12, duration: reducedMotion ? 0 : 3200, essential: true });
+    map.flyTo({ center: isMobile() ? [-61, -27] : [-60, -30], zoom: isMobile() ? 1.75 : 2.95, pitch: 52, bearing: -12, duration: reducedMotion ? 0 : 3200, essential: true });
   }
   function reveal() {
     if (revealed) return;
@@ -434,13 +453,13 @@
         style: {
           version: 8,
           sources: {},
-          layers: [{ id: "fondo", type: "background", paint: { "background-color": "#E9EFF6" } }],
+          layers: [{ id: "fondo", type: "background", paint: { "background-color": "#DDE1E2" } }],
         },
         center: [-62, -22],
         zoom: 1.9,
         pitch: 20,
         bearing: 0,
-        minZoom: 1.6,
+        minZoom: 1.3,
         maxZoom: 11,
         maxPitch: 70,
         maxBounds: [[-140, -70], [-10, 40]],
@@ -462,14 +481,14 @@
         map.addLayer({
           id: "paises-otros", type: "fill-extrusion", source: "paises",
           filter: ["!", ["get", "focus"]],
-          paint: { "fill-extrusion-color": "#9DB2CB", "fill-extrusion-height": LAND, "fill-extrusion-base": 0, "fill-extrusion-vertical-gradient": true },
+          paint: { "fill-extrusion-color": "#B9C0C2", "fill-extrusion-height": LAND, "fill-extrusion-base": 0, "fill-extrusion-vertical-gradient": true },
         });
         map.addLayer({
           id: "paises-foco", type: "fill-extrusion", source: "paises",
           filter: ["get", "focus"],
           ...(provincias ? { maxzoom: PROV_Z } : {}),
           paint: {
-            "fill-extrusion-color": ["match", ["get", "iso"], ...Object.entries(COUNTRY_TONE).flat(), "#1E5AA8"],
+            "fill-extrusion-color": ["match", ["get", "iso"], ...Object.entries(COUNTRY_TONE).flat(), "#FFC20E"],
             "fill-extrusion-height": LAND, "fill-extrusion-base": 0, "fill-extrusion-vertical-gradient": true,
           },
         });
@@ -541,7 +560,7 @@
       const el = document.createElement("button");
       el.type = "button";
       el.className = "new-pin";
-      el.textContent = `NUEVO${g.fresh > 1 ? " " + g.fresh : ""}`;
+      el.textContent = `${plural(g.fresh, "nueva", "nuevas")}`;
       el.title = `${g.label}: ${plural(g.fresh, "noticia nueva", "noticias nuevas")} en 48 h`;
       el.addEventListener("click", () => openZone(state.level, g.key, true));
       newPins.push(new maplibregl.Marker({ element: el, anchor: "bottom", offset: [0, -10] }).setLngLat([g.lon, g.lat]).addTo(map));
@@ -596,19 +615,19 @@
   function sectorRows(g) {
     return Object.keys(SECTORS).filter((s) => g.sectors[s] && state.sectors.has(s))
       .sort((a, b) => g.sectors[b] - g.sectors[a])
-      .map((s) => `<div style="--c:${SECTORS[s].color}"><i></i>${SECTORS[s].emoji} ${SECTORS[s].label}<b>${g.sectors[s]}</b></div>`).join("");
+      .map((s) => `<div style="--c:${SECTORS[s].color}"><i></i>${SECTORS[s].label}<b>${g.sectors[s]}</b></div>`).join("");
   }
 
   function tipHTML(g) {
     const cos = topCompanies(g);
     const more = Object.keys(g.companies).length - cos.length;
-    return `<h3>${sectorEmojis(g.sectors)} ${esc(g.label)}</h3>
+    return `<h3>${esc(g.label)}</h3>
       ${g.where ? `<div class="where">${esc(g.where)}</div>` : ""}
       <div class="sec">${sectorRows(g)}</div>
       <div class="co">${cos.length ? `Empresas: <strong>${esc(cos.join(", "))}</strong>${more > 0 ? ` y ${more} más` : ""}` : "Empresas: no identificadas en las notas"}</div>
-      ${Object.keys(g.contractors).length ? `<div class="co">🏗️ Contratistas: <strong>${esc(Object.keys(g.contractors).slice(0, 3).join(", "))}</strong></div>` : ""}
-      ${g.fresh ? `<div class="co fresh">🆕 ${plural(g.fresh, "nueva en 48 h", "nuevas en 48 h")}</div>` : ""}
-      <div class="status">${g.rigi ? `<span>${RIGI_EMOJI} ${plural(g.rigi, "menciona RIGI", "mencionan RIGI")}</span>` : ""}${g.items.length - g.rigi ? `<span>${NEWS_EMOJI} ${plural(g.items.length - g.rigi, "sin RIGI", "sin RIGI")}</span>` : ""}</div>
+      ${Object.keys(g.contractors).length ? `<div class="co">Contratistas: <strong>${esc(Object.keys(g.contractors).slice(0, 3).join(", "))}</strong></div>` : ""}
+      ${g.fresh ? `<div class="co fresh">${plural(g.fresh, "nueva en 48 h", "nuevas en 48 h")}</div>` : ""}
+      ${g.rigi ? `<div class="co">${plural(g.rigi, "noticia menciona", "noticias mencionan")} RIGI</div>` : ""}
       <div class="cta">${plural(g.items.length, "noticia", "noticias")}. Clic para ver proyectos y contactos.</div>`;
   }
 
@@ -623,7 +642,7 @@
       b.className = "chip";
       b.style.setProperty("--c", v.color);
       b.setAttribute("aria-pressed", String(state.sectors.has(k)));
-      b.innerHTML = `<i></i>${v.emoji} ${esc(v.label)}`;
+      b.innerHTML = `<i></i>${esc(v.label)}`;
       b.addEventListener("click", () => {
         if (state.sectors.has(k) && state.sectors.size === 1) return; // siempre al menos uno
         state.sectors.has(k) ? state.sectors.delete(k) : state.sectors.add(k);
@@ -639,8 +658,6 @@
       b.addEventListener("click", () => { state.period = p.days; update(); });
       return b;
     }));
-    $("legend").innerHTML = Object.values(SECTORS).map((s) => `<li style="--c:${s.color}"><i></i>${s.emoji} ${s.label}</li>`).join("")
-      + `<li class="sep">${RIGI_EMOJI} Menciona RIGI</li>`;
   }
 
   function renderLevels() {
@@ -656,7 +673,7 @@
         const deeper = order.indexOf(l.id) > order.indexOf(state.level);
         const top = state.groups[state.level][0];
         const opts = { zoom: l.zoom, pitch: 52, duration: reducedMotion ? 0 : 1400 };
-        if (l.id === "country") { opts.center = [-60, -27]; if (isMobile()) opts.zoom = 1.9; }
+        if (l.id === "country") { opts.center = [-60, -30]; if (isMobile()) opts.zoom = 1.75; }
         else if (deeper && top) opts.center = [top.lon, top.lat];
         map.easeTo(opts);
       });
@@ -685,12 +702,8 @@
     const sorted = [...items].sort((a, b) => (a.date < b.date ? 1 : -1));
     return `<ul class="news">${sorted.map((it) => `<li>
       <div class="meta"><span>${fmtDate(it.date)}</span><span>${esc(it.source)}</span><span>${esc([it.city, it.admin1, COUNTRIES[it.country]].filter(Boolean).join(", "))}</span></div>
-      <a href="${esc(it.url)}" target="_blank" rel="noopener"><span class="emo">${sectorEmojis(it.sectors)} ${statusEmoji(it)}</span> ${esc(it.title)}</a>
-      <div class="tags">
-        ${it.sectors.map((s) => `<span class="tag s" style="--c:${SECTORS[s].color}">${SECTORS[s].emoji} ${SECTORS[s].label}</span>`).join("")}
-        ${it.signals.map((s) => `<span class="tag ${s === "rigi" ? "rigi" : ""}">${s === "rigi" ? RIGI_EMOJI + " " : ""}${SIGNALS[s]}</span>`).join("")}
-        ${it.companies.map((c) => `<span class="tag">${esc(c)}</span>`).join("")}
-      </div></li>`).join("")}</ul>`;
+      <a href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.title)}</a>
+      <div class="tags">${sectorMarks(it.sectors)}${it.signals.map((s) => `<span>${SIGNALS[s]}</span>`).join("")}</div></li>`).join("")}</ul>`;
   }
 
   // --- Proyectos y contactos ---------------------------------------------------
@@ -755,7 +768,7 @@
   function contactCard(name, role, big = false) {
     const c = state.contacts[name];
     const roleTag = role === "contratista"
-      ? `<span class="role ring">🏗️ Contratista</span>`
+      ? `<span class="role">Contratista</span>`
       : `<span class="role">Empresa</span>`;
     let body;
     if (!hasContact(name)) {
@@ -764,11 +777,10 @@
         : " El robot lo busca en la próxima actualización."}</p>`;
     } else {
       const rows = [];
-      if (c.portal) rows.push(`<li>🧾 <a href="${esc(c.portal)}" target="_blank" rel="noopener">Portal de proveedores</a></li>`);
-      (c.emails || []).forEach((e) => rows.push(`<li>✉️ <a href="mailto:${esc(e.email)}">${esc(e.email)}</a>${
-        e.tipo === "compras" ? ` <span class="kind buy">Compras</span>` : e.tipo === "general" ? ` <span class="kind">General</span>` : ""}</li>`));
-      (c.telefonos || []).forEach((t) => rows.push(`<li>☎️ <a href="tel:${esc(t.replace(/[^\d+]/g, ""))}">${esc(t)}</a></li>`));
-      if (c.web) rows.push(`<li>🌐 <a href="${esc(c.web)}" target="_blank" rel="noopener">${esc(shortUrl(c.web))}</a></li>`);
+      if (c.portal) rows.push(`<li><span>Proveedores</span><a href="${esc(c.portal)}" target="_blank" rel="noopener">Portal de la empresa</a></li>`);
+      (c.emails || []).forEach((e) => rows.push(`<li><span>${e.tipo === "compras" ? "Compras" : "Mail"}</span><a href="mailto:${esc(e.email)}">${esc(e.email)}</a></li>`));
+      (c.telefonos || []).forEach((t) => rows.push(`<li><span>Teléfono</span><a href="tel:${esc(t.replace(/[^\d+]/g, ""))}">${esc(t)}</a></li>`));
+      if (c.web) rows.push(`<li><span>Web</span><a href="${esc(c.web)}" target="_blank" rel="noopener">${esc(shortUrl(c.web))}</a></li>`);
       const src = (c.fuentes || [])[0];
       const badge = c.metodo === "web oficial"
         ? `<span class="badge ok">Datos de su web oficial</span>`
@@ -792,17 +804,20 @@
     ].join("");
     return `<details class="proj"${open ? " open" : ""}>
       <summary>
-        <span class="ptitle"><span class="emo">${sectorEmojis(p.sectors)} ${p.rigi ? RIGI_EMOJI : NEWS_EMOJI}</span> ${esc(p.name)}${p.fresh ? ` <span class="new">NUEVO</span>` : ""}</span>
-        ${amount ? `<span class="pamount">${esc(amount)} <small>monto más citado</small></span>` : ""}
+        <span class="ptitle">${esc(p.name)}</span>
+        ${amount ? `<span class="pamount">${esc(amount)}</span>` : ""}
+        <span class="pmeta">${sectorMarks(p.sectors)}${p.rigi ? `<span class="rigi">RIGI</span>` : ""}${p.fresh ? `<span class="new">Nuevo</span>` : ""}</span>
         <span class="pmeta">${esc(place)}. ${plural(p.items.length, "noticia", "noticias")}, la última del ${fmtDate(p.last)}</span>
       </summary>
       <div class="pbody">
-        <dl class="roles">
-          <div><dt>Empresas que nombran las noticias</dt><dd>${owners.length ? companyButtons(owners) : "No identificado en las notas"}</dd></div>
-          <div class="ring"><dt>🏗️ Contratistas que nombran las noticias</dt><dd>${contractors.length ? companyButtons(contractors) : "Todavía no aparece en las noticias"}</dd></div>
+        <dl class="cartel">
+          <div><dt>Empresas</dt><dd>${owners.length ? companyButtons(owners) : "Las noticias no las nombran"}</dd></div>
+          <div><dt>Contratistas</dt><dd>${contractors.length ? companyButtons(contractors) : "Todavía no aparecen en las noticias"}</dd></div>
+          ${amount ? `<div><dt>Monto</dt><dd>${esc(amount)}, el que más citan las noticias</dd></div>` : ""}
+          ${p.rigi ? `<div><dt>RIGI</dt><dd>${p.items.length === 1 ? "Lo menciona la noticia" : `Lo mencionan ${p.rigi} de ${p.items.length} noticias`}</dd></div>` : ""}
         </dl>
-        ${contacts ? `<h4>📇 Contactos</h4>${contacts}` : ""}
-        <h4>📰 Noticias</h4>${newsList(p.items)}
+        ${contacts ? `<h4>Contactos</h4>${contacts}` : ""}
+        <h4>Noticias</h4>${newsList(p.items)}
       </div>
     </details>`;
   }
@@ -816,7 +831,7 @@
     const loose = all.filter((p) => p.general).flatMap((p) => p.items).sort((a, b) => (a.date < b.date ? 1 : -1));
     const MAX = 60;
     return (projects.length
-      ? `<p class="note small">${plural(projects.length, "obra o empresa", "obras y empresas")} con noticias${projects.length > MAX ? ` (se ven las primeras ${MAX})` : ""}. Abrí una para ver empresas, contactos y fuentes.</p>`
+      ? `<p class="note small">${plural(projects.length, "obra o empresa", "obras y empresas")} con noticias${projects.length > MAX ? ` (se ven las primeras ${MAX})` : ""}. El monto es el que más citan las noticias.</p>`
         + projects.slice(0, MAX).map((p) => projectCard(p, projects.length === 1)).join("")
       : "")
       + (loose.length ? `<details class="proj loose"${projects.length ? "" : " open"}><summary><span class="ptitle">Otras noticias del sector</span>
@@ -859,14 +874,14 @@
       items.forEach((it) => it.sectors.forEach((s) => { sectors[s] = (sectors[s] || 0) + 1; }));
       head.innerHTML = `<button type="button" class="back" id="back">Volver al ranking</button>
         <h2>${esc(v.name)}</h2>
-        <p>${contractorRole(v.name) ? "🏗️ Contratista: ejecuta obras. " : ""}${plural(items.length, "noticia", "noticias")}, ${periodText()}. El mapa muestra solo sus proyectos.</p>
+        <p>${contractorRole(v.name) ? "Contratista: ejecuta obras. " : ""}${plural(items.length, "noticia", "noticias")}, ${periodText()}. El mapa muestra solo sus proyectos.</p>
         ${splitBar(sectors)}`;
       body.innerHTML = contactCard(v.name, contractorRole(v.name) ? "contratista" : "dueño", true) + projectList(items);
     } else {
       const found = state.rubro ? opportunities().length : 0;
       const lvl = LEVELS.find((l) => l.id === state.level);
       head.innerHTML = (state.rubro ? `<div class="match" data-clarity-mask="true">
-          <p>${found ? `El radar detectó <b>${plural(found, "oportunidad", "oportunidades")}</b> para` : "No hay oportunidades con estos filtros para"} ${esc(profileText())}</p>
+          <p>${found ? `El radar detectó ${plural(found, "oportunidad", "oportunidades")} para` : "No hay oportunidades con estos filtros para"} ${esc(profileText())}</p>
           ${state.rubro === "otro" ? `<p class="small">Ese rubro todavía no tiene filtro propio: ves todas las obras de los sectores que elegiste.</p>` : ""}
           <button type="button" id="ask-again">Cambiar</button><button type="button" id="ask-clear">Ver todas las obras</button>
         </div>` : `<div class="match empty"><button type="button" id="ask-again">Buscar oportunidades para mi empresa</button></div>`)
@@ -898,7 +913,7 @@
       const cos = topCompanies(g, 3);
       const sub = [g.where, cos.join(", ")].filter(Boolean).join(". ");
       return `<li><button type="button" data-zone="${esc(g.key)}">
-        <span class="name">${esc(g.label)} <span class="emo">${sectorEmojis(g.sectors)}${g.rigi ? " " + RIGI_EMOJI : ""}</span></span><span class="n">${fmtNum(g.items.length)}</span>
+        <span class="name">${esc(g.label)}</span><span class="n">${fmtNum(g.items.length)}</span>
         <span class="sub">${esc(sub || " ")}</span>${splitBar(g.sectors)}</button></li>`;
     }).join("")}</ol>`;
   }
@@ -923,9 +938,9 @@
     if (!rows.length) return `<p class="note">No se identificaron empresas para estos filtros.</p>`;
     return `<ol class="rank">${rows.map((g) => {
       const places = Object.entries(g.places).sort((a, b) => b[1] - a[1]).slice(0, 3).map((e) => e[0]).join(", ");
-      const sub = (g.rigi ? `${RIGI_EMOJI} ${plural(g.rigi, "menciona", "mencionan")} RIGI. ` : "") + places;
+      const sub = (contractorRole(g.name) ? "Contratista. " : "") + places + (hasContact(g.name) ? ". Con contacto" : "");
       return `<li><button type="button" data-company="${esc(g.name)}">
-        <span class="name">${contractorRole(g.name) ? "🏗️ " : ""}${esc(g.name)} <span class="emo">${sectorEmojis(g.sectors)}${hasContact(g.name) ? " 📇" : ""}</span></span><span class="n">${fmtNum(g.n)}</span>
+        <span class="name">${esc(g.name)}</span><span class="n">${fmtNum(g.n)}</span>
         <span class="sub">${esc(sub)}</span>${splitBar(g.sectors)}</button></li>`;
     }).join("")}</ol>`;
   }
@@ -992,6 +1007,7 @@
     renderStatus();
     renderDrawer();
     initMap(paises.status === "fulfilled" ? paises.value : null, state.hasProvinces ? provincias.value : null);
+    drawScopeMap(paises.value);
     placeBlips(state.groups.city);
     if (paises.status !== "fulfilled") {
       showNotice("El mapa base todavía se está generando", "Se crea en la próxima actualización automática. Mientras tanto podés ver el ranking y las noticias en el panel.");
@@ -1002,6 +1018,17 @@
   $("ask").addEventListener("submit", submitAsk);
   $("all").addEventListener("click", () => { clearProfile(); track("ver_todas"); startRadar(); });
   $("app").inert = true;
+  $("ask-rubro").addEventListener("change", (e) => {
+    ask.rubro = e.target.value || null;
+    $("ask-error").hidden = true;
+    $("ask-otro").hidden = ask.rubro !== "otro";
+    fitSelect(e.target);
+    if (ask.rubro === "otro") $("ask-otro").focus();
+  });
+  $("ask-pais").addEventListener("change", (e) => { ask.country = e.target.value; fitSelect(e.target); });
+  const refit = () => { if (!$("ask").hidden) ["ask-rubro", "ask-pais"].forEach((id) => fitSelect($(id))); };
+  document.fonts?.ready.then(refit);
+  addEventListener("resize", refit);
   askFromURL();
   $("drawer-body").addEventListener("click", (e) => {
     const link = e.target.closest("a");

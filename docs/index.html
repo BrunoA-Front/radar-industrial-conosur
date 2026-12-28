@@ -15,12 +15,11 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="627">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23061A33'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%233FE0C5' stroke-width='1.5'/%3E%3Cpath d='M16 16 L16 1 A15 15 0 0 1 29 9 Z' fill='%233FE0C5' opacity='.6'/%3E%3Ccircle cx='21' cy='11' r='2' fill='%23FF7A1A'/%3E%3C/svg%3E">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+  <meta name="theme-color" content="#FFC20E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23FFC20E'/%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%231D1F22' stroke-width='2.5'/%3E%3Cpath d='M16 16 24 8' stroke='%231D1F22' stroke-width='3'/%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/saira-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.css">
-  <link rel="stylesheet" href="style.css?v=8">
+  <link rel="stylesheet" href="style.css?v=9">
   <!-- Microsoft Clarity: el mismo proyecto que la web personal; filtrar por la URL /radar-industrial-conosur/ -->
   <script>
     if (location.hostname === "brunoa-front.github.io") (function(c,l,a,r,i,t,y){
@@ -32,70 +31,58 @@
 </head>
 <body>
 
-  <!-- Pantalla de inicio: radar -->
+  <!-- Inicio: una frase para completar y el radar -->
   <section class="intro" id="intro" aria-label="Inicio">
-    <div class="intro-inner">
-      <div class="scope" id="scope" aria-hidden="true">
-        <div class="rings"></div>
-        <div class="cross"></div>
-        <div class="sweep" id="sweep"></div>
-        <div class="blips" id="blips"></div>
-      </div>
-      <div class="intro-copy">
-        <h1>Radar de obras</h1>
-        <p class="lede">Qué obras de minería, energía y oil &amp; gas se están anunciando en el Cono Sur, dónde y qué empresas están detrás. Para quienes les venden ingeniería, montaje, transporte o servicios.</p>
-        <form class="ask" id="ask">
-          <h2>¿Qué oportunidades te servirían?</h2>
-          <fieldset>
-            <legend>Soy</legend>
-            <div class="opts" id="ask-rubro"></div>
-            <input type="text" id="ask-otro" class="ask-otro" maxlength="40" placeholder="Contanos qué hacés. Ej.: pintura industrial" aria-label="Qué hace tu empresa" autocomplete="off" hidden>
-          </fieldset>
-          <fieldset>
-            <legend>Me sirven proyectos de <small>(podés elegir más de uno)</small></legend>
-            <div class="opts" id="ask-sector"></div>
-          </fieldset>
-          <fieldset>
-            <legend>En</legend>
-            <div class="opts" id="ask-pais"></div>
-          </fieldset>
-          <p class="ask-error" id="ask-error" role="alert" hidden></p>
-          <div class="ask-go">
-            <button type="submit" class="start" id="start">Buscar oportunidades</button>
-            <button type="button" class="skip" id="all">Ver todas las obras</button>
-          </div>
-        </form>
-        <ol class="log" hidden id="log" aria-live="polite"></ol>
-      </div>
+    <div class="intro-copy">
+      <h1>Radar de obras</h1>
+      <p class="lede">Las obras de minería, energía y oil &amp; gas que se anuncian en el Cono Sur, para quienes les venden.</p>
+      <form class="ask" id="ask">
+        <div class="phrase">
+          <span>Soy</span>
+          <select id="ask-rubro" aria-label="A qué se dedica tu empresa"></select>
+          <input type="text" id="ask-otro" maxlength="40" placeholder="por ejemplo, pintor industrial" aria-label="Qué hace tu empresa" autocomplete="off" hidden>
+          <span>y me sirven proyectos de</span>
+          <span class="picks" id="ask-sector" role="group" aria-label="Tipos de proyecto, podés elegir más de uno"></span>
+          <span>en</span>
+          <select id="ask-pais" aria-label="País"></select>
+        </div>
+        <p class="ask-error" id="ask-error" role="alert" hidden></p>
+        <div class="ask-go">
+          <button type="submit" class="start" id="start">Buscar oportunidades</button>
+          <button type="button" class="skip" id="all">Ver todas las obras</button>
+        </div>
+      </form>
+      <ol class="log" hidden id="log" aria-live="polite"></ol>
+    </div>
+    <div class="scope" id="scope" aria-hidden="true">
+      <svg id="scope-map" viewBox="0 0 100 100"></svg>
+      <div class="sweep"></div>
+      <div class="blips" id="blips"></div>
     </div>
   </section>
 
   <!-- Mapa -->
   <main class="app" id="app" aria-hidden="true">
-    <div id="map" aria-label="Mapa 3D de actividad"></div>
-
-    <header class="hud top">
+    <header class="top">
       <div class="brand">
         <strong>Radar de obras</strong>
         <span id="updated"></span>
-        <button type="button" class="about-link" id="about-open">Cómo funciona</button>
       </div>
-      <div class="filters">
-        <input type="search" id="q" class="search" placeholder="Buscar empresa, obra o provincia" aria-label="Buscar empresa, obra o provincia" autocomplete="off">
-        <div class="chips" id="f-sector" role="group" aria-label="Sector"></div>
-        <div class="segmented" id="f-period" role="group" aria-label="Período"></div>
-      </div>
+      <input type="search" id="q" class="search" placeholder="Buscar empresa, obra o provincia" aria-label="Buscar empresa, obra o provincia" autocomplete="off">
+      <div class="chips" id="f-sector" role="group" aria-label="Sector"></div>
+      <div class="segmented" id="f-period" role="group" aria-label="Período"></div>
+      <button type="button" class="about-link" id="about-open">Cómo funciona</button>
     </header>
 
-    <nav class="hud levels" aria-label="Nivel de detalle">
-      <span class="levels-label">Viendo</span>
-      <div class="segmented" id="levels"></div>
-      <span class="hint" id="level-hint"></span>
-    </nav>
-
-    <div class="hud legend" aria-label="Referencias">
-      <ul id="legend"></ul>
-      <p>La altura de cada punto es la cantidad de noticias.</p>
+    <div class="stage">
+      <div id="map" aria-label="Mapa 3D de actividad"></div>
+      <nav class="levels" aria-label="Nivel de detalle">
+        <div class="segmented" id="levels"></div>
+        <span class="hint" id="level-hint"></span>
+      </nav>
+      <p class="legend">Cuanto más alta la columna, más noticias.</p>
+      <div class="tip" id="tip" role="tooltip" hidden></div>
+      <div class="notice" id="notice" hidden></div>
     </div>
 
     <aside class="drawer" id="drawer" aria-label="Detalle">
@@ -117,11 +104,9 @@
       <p>Lo hizo <a href="https://brunoa-front.github.io/Bruno-Aruza.-Analista-de-marketing-digital/" target="_blank" rel="noopener">Bruno Aruza</a> (<a href="https://www.linkedin.com/in/bruno-aruza-6010651b6" target="_blank" rel="noopener">LinkedIn</a>). <a href="https://github.com/BrunoA-Front/radar-industrial-conosur" target="_blank" rel="noopener">Ver el código en GitHub</a>.</p>
       <button type="button" class="close" data-close>Cerrar</button>
     </dialog>
-    <div class="tip" id="tip" role="tooltip" hidden></div>
-    <div class="notice" id="notice" hidden></div>
   </main>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.js"></script>
-  <script src="app.js?v=8"></script>
+  <script src="app.js?v=9"></script>
 </body>
 </html>
