@@ -1,10 +1,10 @@
 {
- "actualizado": "2026-12-28T20:08:30Z",
- "notas": 1402,
- "hechos": 860,
- "medios": 425,
- "con_empresa": 295,
- "con_contratista": 8,
+ "actualizado": "2026-12-29T17:22:38Z",
+ "notas": 1427,
+ "hechos": 870,
+ "medios": 434,
+ "con_empresa": 298,
+ "con_contratista": 9,
  "obras": 96,
  "etapas": {
   "aprobada": 11,
@@ -16,11 +16,11 @@
  },
  "un_solo_medio": 37,
  "paises": {
-  "AR": 584,
-  "CL": 65,
+  "AR": 592,
+  "CL": 66,
   "BR": 195,
   "PY": 2,
-  "UY": 9,
+  "UY": 10,
   "BO": 5
  }
 }
