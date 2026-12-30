@@ -6,7 +6,8 @@
   <title>Llegá mejor preparado a las obras grandes. Ingenera</title>
   <meta name="description" content="Horas de ingeniería, documentación, montaje y aislación térmica para empresas que quieren tomar obras más grandes.">
   <meta name="theme-color" content="#FFC20E">
-  <link rel="stylesheet" href="style.css?v=15">
+  <link rel="stylesheet" href="style.css?v=16">
+  <script src="medicion.js?v=1"></script>
   <script defer src="ingenera-config.js?v=2"></script>
 </head>
 <body class="doc ig">
@@ -38,18 +39,7 @@
       const msg = "Bruno, vengo de la web. Quiero saber sobre Ingenera y cómo puede potenciar a mi empresa de ...";
       if (window.INGENERA_WHATSAPP) wa.href = `https://wa.me/${window.INGENERA_WHATSAPP}?text=${encodeURIComponent(msg)}`;
       else wa.textContent = "Ir a la web de Ingenera";
-      // Clarity, solo si ya aceptó los términos en el radar
-      let ok = false;
-      try { ok = localStorage.getItem("radar-terminos") === "2026-12-28-2"; } catch {}
-      if (ok && location.hostname === "brunoa-front.github.io") {
-        window.clarity = function () { (window.clarity.q = window.clarity.q || []).push(arguments); };
-        window.clarity("consentv2", { ad_Storage: "denied", analytics_Storage: "granted" });
-        const s = document.createElement("script");
-        s.async = true;
-        s.src = "https://www.clarity.ms/tag/zni5vek9ne";
-        document.head.appendChild(s);
-      }
-      wa.addEventListener("click", () => window.clarity?.("event", "clic_whatsapp_ingenera"));
+      wa.addEventListener("click", () => window.medir("clic_whatsapp_ingenera"));
       document.getElementById("volver").addEventListener("click", (e) => {
         if (document.referrer.startsWith(location.origin) && history.length > 1) { e.preventDefault(); history.back(); }
       });
