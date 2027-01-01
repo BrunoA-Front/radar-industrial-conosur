@@ -279,7 +279,7 @@
   ],
   "metodo": "web oficial",
   "portal": "https://www.camuzzigas.com/proveedores/",
-  "revisado": "2026-12-02",
+  "revisado": "2027-01-01",
   "telefonos": [
    "54-11-5776-7000",
    "08105553698",
@@ -368,7 +368,7 @@
   ],
   "metodo": "web oficial",
   "portal": "https://colbun.cl/corporativo/proveedores",
-  "revisado": "2026-12-02",
+  "revisado": "2027-01-01",
   "telefonos": [
    "+56 2 2460 4000"
   ],
@@ -436,7 +436,7 @@
   ],
   "metodo": "wikidata",
   "portal": "https://globalprocurement.enel.com/en.html",
-  "revisado": "2026-12-02",
+  "revisado": "2027-01-01",
   "telefonos": [],
   "web": "https://www.enel.com/"
  },
@@ -459,10 +459,15 @@
   "web": "https://www.equinor.com/"
  },
  "Eramet": {
-  "error": "HTTPError",
+  "emails": [],
+  "fuentes": [
+   "https://www.eramet.com:443/en/"
+  ],
   "metodo": "web oficial",
-  "revisado": "2026-12-25",
-  "web": "https://eramet.com"
+  "portal": "https://www.eramet.com/en/suppliers/",
+  "revisado": "2027-01-01",
+  "telefonos": [],
+  "web": "https://www.eramet.com:443/en/"
  },
  "Esuco": {
   "error": "URLError",
@@ -492,7 +497,7 @@
  "ExxonMobil": {
   "error": "HTTPError",
   "metodo": "sin datos",
-  "revisado": "2026-12-25"
+  "revisado": "2027-01-01"
  },
  "Fastpack": {
   "metodo": "sin datos",
@@ -715,6 +720,10 @@
   "revisado": "2026-12-25",
   "telefonos": [],
   "web": "https://lundinmining.com"
+ },
+ "MSU Green Energy": {
+  "metodo": "sin datos",
+  "revisado": "2027-01-01"
  },
  "McEwen Copper": {
   "emails": [],
@@ -1197,13 +1206,11 @@
  "UTE": {
   "emails": [],
   "fuentes": [
-   "https://ute.com.uy",
-   "https://ute.com.uy/proveedores/informacion/informacion-de-garantias",
-   "https://ute.com.uy/proveedores/informacion/normativa-para-proveedores-sobre-facturas-notas-de-credito-y-resguardos"
+   "https://ute.com.uy"
   ],
   "metodo": "web oficial",
   "portal": "https://ute.com.uy/proveedores/informacion/comunicados-proveedores",
-  "revisado": "2026-12-02",
+  "revisado": "2027-01-01",
   "telefonos": [],
   "web": "https://ute.com.uy"
  },
@@ -1320,7 +1327,7 @@
  "YPF Luz": {
   "error": "URLError",
   "metodo": "web oficial",
-  "revisado": "2026-12-25",
+  "revisado": "2027-01-01",
   "web": "https://ypfluz.com"
  },
  "YPFB": {
